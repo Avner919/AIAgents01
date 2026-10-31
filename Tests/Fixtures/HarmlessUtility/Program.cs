@@ -4,6 +4,11 @@ using System.Text.Json;
 using Exchange;
 using Exchange.Configuration;
 
+if (Environment.GetEnvironmentVariable("EXCHANGE_TEST_EXIT_IMMEDIATELY") == "1")
+{
+    return;
+}
+
 using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
 var directory = Environment.CurrentDirectory;
 var environment = ExchangeConfigurationLoader.CaptureEnvironment();
