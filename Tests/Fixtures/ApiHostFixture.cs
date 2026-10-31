@@ -1,4 +1,7 @@
 using System.Net;
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Text.Json;
 
 using Exchange.Api;
 using Exchange.Api.Services;
@@ -26,7 +29,8 @@ namespace Exchange.Tests.Fixtures
         public HttpClient Client { get; }
 
         public static async Task<ApiHostFixture> StartAsync(UtilityDeploymentFixture deployment,
-            Func<IReadOnlyDictionary<string, string>>? environment = null, IUtilityProcessLauncher? launcher = null)
+            Func<IReadOnlyDictionary<string, string>>? environment = null, IUtilityProcessLauncher? launcher = null,
+            Action<WebApplicationBuilder>? configure = null)
         {
             var app = ApiApplication.Build([], builder =>
             {
@@ -43,6 +47,7 @@ namespace Exchange.Tests.Fixtures
                 {
                     builder.Services.AddSingleton(launcher);
                 }
+                configure?.Invoke(builder);
             });
             try
             {
@@ -63,6 +68,118 @@ namespace Exchange.Tests.Fixtures
             using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             await _app.StopAsync(deadline.Token);
             await _app.DisposeAsync();
+        }
+    }
+
+    // All files, environment overrides and process handles belong to this fixture.
+    public sealed class OwnedApiProcess : IAsyncDisposable
+    {
+        private readonly string _directory = Path.Combine(Path.GetTempPath(), "Exchange.Api.Tests", Guid.NewGuid().ToString("N"));
+        private readonly ConcurrentQueue<string> _logs = new();
+        private readonly TaskCompletionSource<Uri> _listening = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private Process? _process;
+        private Task? _stdout;
+        private Task? _stderr;
+        public HttpClient Client { get; private set; } = null!;
+        public string Logs => string.Join('\n', _logs);
+
+        public async Task StartAsync(UtilityDeploymentFixture deployment, string? jsonKey, string? environmentKey = null)
+        {
+            Directory.CreateDirectory(_directory);
+            foreach (var file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "ApiApp")))
+            {
+                File.Copy(file, Path.Combine(_directory, Path.GetFileName(file)));
+            }
+            File.WriteAllText(Path.Combine(_directory, "appsettings.json"), JsonSerializer.Serialize(new
+            {
+                AdminApi = new { ApiKey = jsonKey, UtilityPath = deployment.UtilityPath }
+            }));
+            var info = new ProcessStartInfo(Path.Combine(_directory, "Exchange.Api.exe"))
+            {
+                WorkingDirectory = _directory, UseShellExecute = false, CreateNoWindow = true,
+                RedirectStandardOutput = true, RedirectStandardError = true
+            };
+            info.ArgumentList.Add("--urls");
+            info.ArgumentList.Add("http://127.0.0.1:0");
+            info.Environment.Clear();
+            foreach (var pair in deployment.EnvironmentValues().Where(p =>
+                !p.Key.Replace("__", ":").StartsWith("AdminApi:", StringComparison.OrdinalIgnoreCase)
+                && !p.Key.StartsWith("ASPNETCORE_", StringComparison.OrdinalIgnoreCase)
+                && !p.Key.StartsWith("DOTNET_", StringComparison.OrdinalIgnoreCase)))
+            {
+                info.Environment[pair.Key] = pair.Value;
+            }
+            info.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+            if (environmentKey != null)
+            {
+                info.Environment["AdminApi__ApiKey"] = environmentKey;
+            }
+            _process = Process.Start(info) ?? throw new InvalidOperationException("Test API did not start.");
+            _stdout = ReadAsync(_process.StandardOutput);
+            _stderr = ReadAsync(_process.StandardError);
+            var exit = _process.WaitForExitAsync();
+            var first = await Task.WhenAny(_listening.Task, exit).WaitAsync(TimeSpan.FromSeconds(10));
+            if (first != _listening.Task)
+            {
+                await Task.WhenAll(_stdout, _stderr).WaitAsync(TimeSpan.FromSeconds(5));
+                throw new InvalidOperationException("Test API refused startup.");
+            }
+            Client = new HttpClient { BaseAddress = await _listening.Task, Timeout = TimeSpan.FromSeconds(10) };
+        }
+
+        private async Task ReadAsync(StreamReader reader)
+        {
+            while (await reader.ReadLineAsync() is { } line)
+            {
+                // Bound retention; no raw diagnostics are printed by assertions.
+                if (_logs.Count < 200)
+                {
+                    _logs.Enqueue(line);
+                }
+                const string marker = "Now listening on: ";
+                var index = line.IndexOf(marker, StringComparison.Ordinal);
+                if (index >= 0 && Uri.TryCreate(line[(index + marker.Length)..].Trim(), UriKind.Absolute, out var uri))
+                {
+                    _listening.TrySetResult(uri);
+                }
+            }
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            Client?.Dispose();
+            if (_process != null)
+            {
+                if (!_process.HasExited)
+                {
+                    _process.Kill();
+                }
+                await _process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                await Task.WhenAll(_stdout!, _stderr!).WaitAsync(TimeSpan.FromSeconds(5));
+                _process.Dispose();
+            }
+            if (Directory.Exists(_directory))
+            {
+                Directory.Delete(_directory, true);
+            }
+        }
+    }
+
+    public sealed class CapturedApiLogs : ILoggerProvider
+    {
+        private readonly ConcurrentQueue<string> _messages = new();
+        public string Text => string.Join('\n', _messages);
+        public ILogger CreateLogger(string categoryName) => new CaptureLogger(_messages);
+        public void Dispose() { }
+        private sealed class CaptureLogger(ConcurrentQueue<string> messages) : ILogger
+        {
+            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public bool IsEnabled(LogLevel logLevel) => true;
+            public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+                Func<TState, Exception?, string> formatter)
+            {
+                messages.Enqueue(formatter(state, exception) + exception?.ToString());
+            }
         }
     }
 
