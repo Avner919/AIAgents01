@@ -98,7 +98,7 @@ status: complete
 | 2 RED | 7eddab7 | Deployment/start failure matrix |
 | 2 GREEN | f4b19cc | Safe categories, central boundary, clean startup refusal and documentation |
 
-## Verification and TDD Evidence
+## Test and TDD Evidence
 
 - The required first tracer `UnauthorizedMalformedBody_ReturnsGeneric401WithoutLaunchAsync` passed before matrix expansion: existing 01-01 authorization already satisfied that behavior. It was retained as regression coverage rather than artificially broken.
 - Task 1 RED: three executed blank-server-key cases failed the intended safe-diagnostic assertion. Task 2 RED: 24 failed, nine passed; the selected post-start client-deletion case failed because the response used the old undifferentiated code. Genuine TRX rows/messages were translated to TAP for the GSD classifier, which returned `RED_EVIDENCE_OK` for both records. No fixture/build failure was counted as RED. Evidence remains under `.planning/tmp/01-02-red/`.

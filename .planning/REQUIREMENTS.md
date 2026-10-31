@@ -12,12 +12,12 @@
 
 ### Authentication
 
-- [ ] **AUTH-01**: An operator must provide a valid API key; missing or invalid keys are rejected before any process is launched.
-- [ ] **AUTH-02**: Missing server API-key configuration prevents anonymous access to the launch endpoint.
+- [x] **AUTH-01**: An operator must provide a valid API key; missing or invalid keys are rejected before any process is launched.
+- [x] **AUTH-02**: Missing server API-key configuration prevents anonymous access to the launch endpoint.
 
 ### Execution
 
-- [ ] **EXEC-01**: An authorized operator can launch the configured `Exchange.exe` as a separate operating-system process.
+- [x] **EXEC-01**: An authorized operator can launch the configured `Exchange.exe` as a separate operating-system process.
 - [ ] **EXEC-02**: An operator can provide an optional full external-client executable path through `ExchangeProcessFileName`.
 - [ ] **EXEC-03**: Omitted, null, empty, or whitespace-only executable input selects the existing defaults.
 - [ ] **EXEC-04**: An operator receives the launched utility process ID immediately after process start, without waiting for exchange completion.
@@ -101,9 +101,9 @@ All 14 v1 requirements are assigned to exactly one roadmap phase. All requiremen
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | API-01 | Phase 1 | Pending |
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
-| EXEC-01 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
+| EXEC-01 | Phase 1 | Complete |
 | EXEC-02 | Phase 2 | Pending |
 | EXEC-03 | Phase 1 | Pending |
 | EXEC-04 | Phase 1 | Pending |
