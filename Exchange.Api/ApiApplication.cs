@@ -45,18 +45,17 @@ namespace Exchange.Api
             builder.Services.AddSingleton<IUtilityProcessLauncher, UtilityProcessLauncher>();
             customize?.Invoke(builder);
             var app = builder.Build();
+            var startupCategory = "admin_api_key_required: AdminApi:ApiKey";
             try
             {
-                if (string.IsNullOrWhiteSpace(app.Services.GetRequiredService<ApiOptions>().ApiKey))
-                {
-                    throw new InvalidOperationException("AdminApi:ApiKey is required.");
-                }
+                app.Services.GetRequiredService<ApiOptions>().ValidateKey();
+                startupCategory = "utility_deployment_invalid: utility deployment";
                 app.Services.GetRequiredService<UtilityLaunchPreparation>().Prepare();
             }
             catch
             {
                 app.DisposeAsync().AsTask().GetAwaiter().GetResult();
-                throw new InvalidOperationException("Admin API configuration is invalid. Check the API key, utility executable and required utility configuration files.");
+                throw new InvalidOperationException(startupCategory);
             }
             app.UseAuthentication();
             app.UseAuthorization();

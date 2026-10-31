@@ -39,7 +39,7 @@ namespace Exchange.Tests
             File.Delete(deployment.UtilityPath);
             string? expected = null;
             string[][] variants = [[], ["wrong-key-sentinel"], [""], ["   "], [ApiHostFixture.Key, ApiHostFixture.Key],
-                [ApiHostFixture.Key, "wrong-key-sentinel"], [ApiHostFixture.Key + ",wrong-key-sentinel"]];
+                [ApiHostFixture.Key, "wrong-key-sentinel"], [ApiHostFixture.Key + ",wrong-key-sentinel"], [ApiHostFixture.Key.ToUpperInvariant()]];
             foreach (var values in variants)
             {
                 using var request = new HttpRequestMessage(HttpMethod.Post, "/admin/exchanges")
@@ -117,12 +117,16 @@ namespace Exchange.Tests
         {
             using var deployment = new UtilityDeploymentFixture();
             await using var child = new OwnedChildFixture();
-            await using var host = await ApiHostFixture.StartAsync(deployment, () => deployment.EnvironmentValues(child.PipeName));
+            var launcher = new CountingLauncher { Inner = new Exchange.Api.Services.UtilityProcessLauncher() };
+            using var logs = new CapturedApiLogs();
+            await using var host = await ApiHostFixture.StartAsync(deployment, () => deployment.EnvironmentValues(child.PipeName),
+                launcher, b => b.Logging.AddProvider(logs));
             host.Client.DefaultRequestHeaders.Add("X-Api-Key", ApiHostFixture.Key);
             using var success = await host.Client.PostAsJsonAsync("/admin/exchanges", new { });
             Assert.Equal(HttpStatusCode.OK, success.StatusCode);
             var body = await success.Content.ReadAsStringAsync();
-            child.Attach(JsonDocument.Parse(body).RootElement.GetProperty("processId").GetInt32());
+            using var document = JsonDocument.Parse(body);
+            child.Attach(document.RootElement.GetProperty("processId").GetInt32());
             await child.ReadObservationAsync();
             // A forbidden request must not even capture a new launch environment.
             host.Client.DefaultRequestHeaders.Remove("X-Api-Key");
@@ -130,7 +134,8 @@ namespace Exchange.Tests
             using var denied = await host.Client.PostAsJsonAsync("/admin/exchanges", new { });
             Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
             Assert.True(child.IsAlive);
-            AssertSafe(body + await denied.Content.ReadAsStringAsync());
+            Assert.Equal(1, launcher.Calls);
+            AssertSafe(body + await denied.Content.ReadAsStringAsync() + logs.Text);
         }
 
         internal static void AssertSafe(string text)

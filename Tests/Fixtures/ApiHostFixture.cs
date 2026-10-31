@@ -86,15 +86,11 @@ namespace Exchange.Tests.Fixtures
         public async Task StartAsync(UtilityDeploymentFixture deployment, string? jsonKey, string? environmentKey = null)
         {
             Directory.CreateDirectory(_directory);
-            foreach (var file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "ApiApp")))
-            {
-                File.Copy(file, Path.Combine(_directory, Path.GetFileName(file)));
-            }
             File.WriteAllText(Path.Combine(_directory, "appsettings.json"), JsonSerializer.Serialize(new
             {
                 AdminApi = new { ApiKey = jsonKey, UtilityPath = deployment.UtilityPath }
             }));
-            var info = new ProcessStartInfo(Path.Combine(_directory, "Exchange.Api.exe"))
+            var info = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "ApiApp", "Exchange.Api.exe"))
             {
                 WorkingDirectory = _directory, UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardOutput = true, RedirectStandardError = true
@@ -188,6 +184,7 @@ namespace Exchange.Tests.Fixtures
         private int _calls;
         public int Calls => _calls;
         public Exception? Failure { get; init; }
+        public IUtilityProcessLauncher? Inner { get; init; }
         public UtilityLaunchSnapshot? LastSnapshot { get; private set; }
         public int Start(UtilityLaunchSnapshot snapshot)
         {
@@ -197,7 +194,7 @@ namespace Exchange.Tests.Fixtures
             {
                 throw Failure;
             }
-            return 42;
+            return Inner?.Start(snapshot) ?? 42;
         }
     }
 }
