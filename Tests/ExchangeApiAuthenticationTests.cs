@@ -1,9 +1,10 @@
 using System.Net;
-using System.Text;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 
 using Exchange.Tests.Fixtures;
+
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 

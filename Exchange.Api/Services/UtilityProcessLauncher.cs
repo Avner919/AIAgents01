@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 
 namespace Exchange.Api.Services
@@ -21,21 +22,40 @@ namespace Exchange.Api.Services
 
     public sealed class UtilityProcessLauncher : IUtilityProcessLauncher
     {
+        private readonly Func<ProcessStartInfo, Process?> _start;
+
+        public UtilityProcessLauncher() : this(Process.Start)
+        {
+        }
+
+        public UtilityProcessLauncher(Func<ProcessStartInfo, Process?> start)
+        {
+            _start = start;
+        }
+
         public int Start(UtilityLaunchSnapshot snapshot)
         {
-            var info = new ProcessStartInfo(snapshot.UtilityPath)
+            try
             {
-                WorkingDirectory = snapshot.UtilityDirectory,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            info.Environment.Clear();
-            foreach (var pair in snapshot.Environment)
-            {
-                info.Environment[pair.Key] = pair.Value;
+                var info = new ProcessStartInfo(snapshot.UtilityPath)
+                {
+                    WorkingDirectory = snapshot.UtilityDirectory,
+                    UseShellExecute = false,
+                    CreateNoWindow = true
+                };
+                info.Environment.Clear();
+                foreach (var pair in snapshot.Environment)
+                {
+                    info.Environment[pair.Key] = pair.Value;
+                }
+                using var process = _start(info) ?? throw new UtilityLaunchException("utility_start_failed", "Process.Start");
+                return process.Id;
             }
-            using var process = Process.Start(info) ?? throw new InvalidOperationException("Utility did not start.");
-            return process.Id;
+            catch (Exception ex) when (ex is Win32Exception or IOException or UnauthorizedAccessException
+                or ArgumentException or InvalidOperationException or NotSupportedException)
+            {
+                throw new UtilityLaunchException("utility_start_failed", "Process.Start");
+            }
         }
     }
 }

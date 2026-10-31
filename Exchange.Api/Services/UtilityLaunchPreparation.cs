@@ -7,23 +7,42 @@ namespace Exchange.Api.Services
     {
         public UtilityLaunchSnapshot Prepare()
         {
-            if (!Path.IsPathFullyQualified(options.UtilityPath) || !File.Exists(options.UtilityPath)
-                || !string.Equals(Path.GetExtension(options.UtilityPath), ".exe", StringComparison.OrdinalIgnoreCase))
+            string directory;
+            try
             {
-                throw new InvalidOperationException("Utility executable is unavailable.");
+                if (!Path.IsPathFullyQualified(options.UtilityPath) || !File.Exists(options.UtilityPath)
+                    || !string.Equals(Path.GetExtension(options.UtilityPath), ".exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new UtilityLaunchException("utility_unavailable", "AdminApi:UtilityPath");
+                }
+                directory = Path.GetDirectoryName(options.UtilityPath)!;
             }
-            var directory = Path.GetDirectoryName(options.UtilityPath)!;
-            if (!File.Exists(Path.Combine(directory, "exchangeNlog.config")))
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
             {
-                throw new InvalidOperationException("Utility logging configuration is unavailable.");
+                throw new UtilityLaunchException("utility_unavailable", "AdminApi:UtilityPath");
             }
-            var inherited = new Dictionary<string, string>(captureEnvironment(), StringComparer.OrdinalIgnoreCase);
-            var settings = ExchangeProcess.ResolveDefaults(ExchangeConfigurationLoader.Load(directory, inherited), directory);
-            if (!File.Exists(settings.ClientExecutablePath))
+            foreach (var asset in new[] { "embeddedsettings.json", "appsettings.json", "exchangeNlog.config" })
             {
-                throw new InvalidOperationException("Default client executable is unavailable.");
+                if (!File.Exists(Path.Combine(directory, asset)))
+                {
+                    throw new UtilityLaunchException("utility_unavailable", asset);
+                }
             }
-            return new UtilityLaunchSnapshot(options.UtilityPath, settings, settings.CreateChildEnvironment(inherited));
+            try
+            {
+                var inherited = new Dictionary<string, string>(captureEnvironment(), StringComparer.OrdinalIgnoreCase);
+                var settings = ExchangeProcess.ResolveDefaults(ExchangeConfigurationLoader.Load(directory, inherited), directory);
+                if (!Directory.Exists(settings.ClientWorkingDirectory) || !File.Exists(settings.ClientExecutablePath))
+                {
+                    throw new UtilityLaunchException("client_executable_invalid", "default client");
+                }
+                return new UtilityLaunchSnapshot(options.UtilityPath, settings, settings.CreateChildEnvironment(inherited));
+            }
+            catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException
+                or InvalidOperationException or FormatException or NotSupportedException)
+            {
+                throw new UtilityLaunchException("exchange_configuration_invalid", "Exchange configuration");
+            }
         }
     }
 }

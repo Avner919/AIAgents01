@@ -1,3 +1,5 @@
+using System.ComponentModel;
+
 using Exchange.Api.Authentication;
 using Exchange.Api.Options;
 using Exchange.Api.Services;
@@ -35,7 +37,7 @@ namespace Exchange.Api
                 });
             });
             builder.Services.Configure<ApiBehaviorOptions>(o => o.InvalidModelStateResponseFactory = _ =>
-                new BadRequestObjectResult(new ProblemDetails { Status = 400, Title = "Invalid request", Extensions = { ["code"] = "invalid_request" } }));
+                new BadRequestObjectResult(ApiProblem.Create(400, "invalid_request")));
             builder.Services.AddAuthentication(ApiKeyAuthenticationHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, _ => { });
             builder.Services.AddAuthorization();
@@ -52,11 +54,38 @@ namespace Exchange.Api
                 startupCategory = "utility_deployment_invalid: utility deployment";
                 app.Services.GetRequiredService<UtilityLaunchPreparation>().Prepare();
             }
+            catch (UtilityLaunchException ex)
+            {
+                app.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                throw new InvalidOperationException("utility_deployment_invalid: " + ex.Code + ": " + ex.Category);
+            }
             catch
             {
                 app.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 throw new InvalidOperationException(startupCategory);
             }
+            app.Use(async (context, next) =>
+            {
+                try
+                {
+                    await next(context);
+                }
+                catch (Exception ex)
+                {
+                    var code = ex switch
+                    {
+                        UtilityLaunchException failure => failure.Code,
+                        Win32Exception or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException => "utility_start_failed",
+                        _ => "internal_error"
+                    };
+                    var status = code is "utility_unavailable" or "client_executable_invalid" or "exchange_configuration_invalid" ? 503 : 500;
+                    app.Logger.LogWarning("Admin API request failed: {Code}", code);
+                    context.Response.Clear();
+                    context.Response.StatusCode = status;
+                    await context.Response.WriteAsJsonAsync(ApiProblem.Create(status, code), options: (System.Text.Json.JsonSerializerOptions?)null,
+                        contentType: "application/problem+json", cancellationToken: context.RequestAborted);
+                }
+            });
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseSwagger();

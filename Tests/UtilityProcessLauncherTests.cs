@@ -1,8 +1,9 @@
+using System.ComponentModel;
+using System.Diagnostics;
+
 using Exchange.Api.Options;
 using Exchange.Api.Services;
 using Exchange.Tests.Fixtures;
-using System.ComponentModel;
-using System.Diagnostics;
 
 using Xunit;
 
@@ -25,9 +26,7 @@ namespace Exchange.Tests
                 "win32" => throw new Win32Exception("raw-exception-sentinel"),
                 _ => throw new UnauthorizedAccessException("raw-exception-sentinel")
             };
-            var constructor = typeof(UtilityProcessLauncher).GetConstructor([typeof(Func<ProcessStartInfo, Process?>)]);
-            Assert.NotNull(constructor);
-            var launcher = (UtilityProcessLauncher)constructor.Invoke([start]);
+            var launcher = new UtilityProcessLauncher(start);
             var error = Assert.ThrowsAny<Exception>(() => launcher.Start(snapshot));
             Assert.Contains("utility_start_failed", error.Message);
             ExchangeApiAuthenticationTests.AssertSafe(error.ToString());

@@ -1,6 +1,6 @@
-using System.Net;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Net;
 using System.Text.Json;
 
 using Exchange.Api;
@@ -92,8 +92,11 @@ namespace Exchange.Tests.Fixtures
             }));
             var info = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "ApiApp", "Exchange.Api.exe"))
             {
-                WorkingDirectory = _directory, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true
+                WorkingDirectory = _directory,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
             };
             info.ArgumentList.Add("--urls");
             info.ArgumentList.Add("http://127.0.0.1:0");

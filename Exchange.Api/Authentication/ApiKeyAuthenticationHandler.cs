@@ -6,7 +6,6 @@ using System.Text.Encodings.Web;
 using Exchange.Api.Options;
 
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 
 namespace Exchange.Api.Authentication
@@ -34,12 +33,8 @@ namespace Exchange.Api.Authentication
         protected override Task HandleChallengeAsync(AuthenticationProperties properties)
         {
             Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return Response.WriteAsJsonAsync(new ProblemDetails
-            {
-                Status = 401,
-                Title = "Unauthorized",
-                Extensions = { ["code"] = "unauthorized" }
-            });
+            return Response.WriteAsJsonAsync(ApiProblem.Create(401, "unauthorized"), options: (System.Text.Json.JsonSerializerOptions?)null,
+                contentType: "application/problem+json", cancellationToken: Context.RequestAborted);
         }
     }
 }

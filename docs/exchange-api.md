@@ -67,8 +67,11 @@ Errors use sanitized ProblemDetails with a `code` field:
 | 401 | unauthorized | Missing or invalid caller key; identical generic response |
 | 400 | invalid_request | Invalid JSON or request shape |
 | 400 | unsupported_client_override | Nonblank client selection is unavailable in Phase 1 |
-| 503 | utility_configuration_unavailable | Required deployment/configuration became unavailable |
+| 503 | utility_unavailable | Utility executable or required deployment asset is unavailable |
+| 503 | client_executable_invalid | Default client executable or working directory is unavailable |
+| 503 | exchange_configuration_invalid | Exchange configuration cannot be parsed or resolved |
 | 500 | utility_start_failed | Immediate OS process creation failed |
+| 500 | internal_error | Unexpected failure; details are withheld in every hosting environment |
 
 Errors do not echo keys, credentials, request values, raw parser errors or process-start exceptions. Correct deployment issues and retry explicitly. A returned PID remains a successful creation acknowledgement even if the child exits quickly.
 
