@@ -2,7 +2,7 @@
 
 ## What This Is
 
-AIAgents01 contains a Windows console utility that coordinates file exchange through an external client executable. Phase 1 delivers a separate ASP.NET Core application with an API-key-protected admin controller that launches the configured `Exchange.exe`, immediately returns its process ID and reports effective non-secret defaults retained in `ExchangeProcess`. Explicit external-client path selection and matching lifecycle compatibility remain in Phase 2; nonblank selections are currently rejected.
+AIAgents01 contains a Windows console utility that coordinates file exchange through an external client executable. Phase 1 delivers a separate ASP.NET Core application with an API-key-protected admin controller that launches the configured `Exchange.exe`, immediately returns its process ID and reports effective non-secret defaults retained in `ExchangeProcess`. Phase 2 will add simple Blazor pages for administrators to use this default-launch flow. Explicit external-client path selection and matching lifecycle compatibility are now Phase 3; nonblank selections are currently rejected.
 
 ## Core Value
 
@@ -29,6 +29,9 @@ Existing capabilities inferred from checked source and `.planning/codebase/`; th
 
 ### Active
 
+- [ ] Add simple Blazor administrator pages for the existing default-launch flow — Phase 2 (UI-01).
+- [ ] Preserve existing API authentication and safe credential handling when connecting the Blazor UI — Phase 2 (UI-02).
+- [ ] Show clear request progress, returned PID/effective defaults and errors, with another launch available after acknowledgement — Phase 2 (UI-03).
 - [ ] Allow the caller to provide an optional full path for the external client executable, corresponding to `ExchangeProcessFileName`.
 - [ ] Pass the selected client executable override to the separately launched utility and keep launch/cleanup behavior consistent while preserving default console invocation.
 - [ ] Complete isolated automated coverage for explicit selection and compatibility alongside the delivered default-launch coverage.
@@ -55,7 +58,8 @@ The approved v1 requirements and acceptance criteria are tracked in `.planning/R
 - Existing application test: `Tests/ProgramEndToEndTests.cs`, an isolated malformed-configuration startup test that stops before external process management.
 - The complete codebase map is in `.planning/codebase/`, committed as `40920ce`.
 - Broad client-process termination, shared named events and cleanup assumptions remain external lifecycle risks. Client arguments now use four ordered ArgumentList entries; Phase 1 does not establish independent concurrent external exchange.
-- Phase 1 implements POST /admin/exchanges, X-Api-Key, AdminApi configuration, safe ProblemDetails categories and Swagger at the API root. The guide in docs/exchange-api.md records the contract and publish commands. Phase 2 must decide full-path validation, override transport and selected-client lifecycle behavior.
+- Phase 1 implements POST /admin/exchanges, X-Api-Key, AdminApi configuration, safe ProblemDetails categories and Swagger at the API root. The guide in docs/exchange-api.md records the contract and publish commands. Phase 2 must decide simple Blazor page workflows, hosting/rendering placement and administrator/API credential handling. Phase 3 must decide full-path validation, override transport and selected-client lifecycle behavior.
+- On 2026-11-02 the user inserted the Blazor administrator UI as Phase 2 and renumbered the unplanned client-selection phase to Phase 3. Historical Phase 1 artifacts retain their original future-phase references; the current roadmap and requirements mappings take precedence.
 - A returned process ID confirms that the utility was started; it does not establish that exchange succeeded.
 
 ## Constraints
@@ -75,6 +79,7 @@ The approved v1 requirements and acceptance criteria are tracked in `.planning/R
 |----------|-----------|---------|
 | Separate ASP.NET Core admin API | User confirmed a separate web application launching the console utility | Delivered and verified — Phase 1 |
 | Accept a full external-client executable path | User needs to select the client executable per launch | — Pending implementation |
+| Simple Blazor administrator pages before client selection | User inserted a new UI phase before the existing next phase | Planned Phase 2; previous Phase 2 renumbered to Phase 3 |
 | Blank or omitted path uses class-owned defaults | Preserve existing behavior and keep defaults in `ExchangeProcess` | Delivered and verified — Phase 1 |
 | Report applied defaults to the caller | Caller must know what will be used when leaving the field blank | Delivered and verified — Phase 1 |
 | Return immediately with the utility process ID | User selected launch acknowledgement rather than waiting for completion | Delivered and verified — Phase 1 |
@@ -102,4 +107,4 @@ After each milestone:
 4. Update Context with current implementation and verified behavior.
 
 ---
-*Last updated: 2026-11-02 after Phase 1 verification and transition to Phase 2*
+*Last updated: 2026-11-02 after the user inserted Blazor administrator UI as Phase 2 and renumbered client selection to Phase 3*

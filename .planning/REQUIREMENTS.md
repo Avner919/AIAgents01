@@ -2,7 +2,7 @@
 
 **Defined:** 2026-10-27
 **Core Value:** An authorized caller can start the exchange utility with an explicit client executable or clearly reported defaults and immediately receive the launched process ID.
-**Approval:** The user approved the complete v1 list in this chat before this document was created.
+**Approval:** The user approved the original 14 v1 requirements before this document was created. On 2026-11-02 the user added a simple Blazor administrator UI phase; UI-01 through UI-03 express that scope.
 
 ## v1 Requirements
 
@@ -44,11 +44,18 @@
 
 - [ ] **DOC-01**: Operators have configuration instructions and request/response examples for default and explicit-path launches.
 
+### Administrator UI
+
+- [ ] **UI-01**: An administrator can use simple Blazor pages to initiate the existing default exchange launch without composing HTTP requests or using Swagger.
+- [ ] **UI-02**: The Blazor UI uses the existing authenticated API contract while keeping API keys and credentials out of published client content, URLs and logs.
+- [ ] **UI-03**: The UI presents request progress, the returned PID and six non-secret effective defaults, and sanitized errors; another launch can be submitted after acknowledgement without waiting for exchange completion.
+
 ## User Stories
 
 - As an authorized operator, I can select an external client executable and start the existing console utility through an API.
 - As an operator using blank input, I can see which non-secret effective defaults were selected.
 - As an operator, I receive the utility PID promptly and can submit another launch without waiting for the first exchange to finish.
+- As an administrator, I can use simple Blazor pages to launch with defaults and review the returned acknowledgement or errors.
 
 ## Acceptance Criteria
 
@@ -59,6 +66,7 @@
 - Overlapping valid requests are admitted without an automatic single-flight rejection or queue (`EXEC-05`). Development-plan parallelism is a separate preference.
 - An immediate launch failure returns an error rather than a successful PID response (`ERR-01`). Later child failure is outside the immediate response contract.
 - Default and override scenarios retain coherent launch/cleanup behavior and pass isolated regression checks (`COMP-01`, `TEST-01`).
+- Administrators can use the Blazor default-launch flow with existing API protection, clear request/result/error feedback and no exposed secrets (`UI-01`, `UI-02`, `UI-03`).
 
 ## Definition of Done
 
@@ -96,7 +104,7 @@ No additional requirements are committed for a later release. Completion trackin
 
 ## Traceability
 
-All 14 v1 requirements are assigned to exactly one roadmap phase. All requirements currently have status Pending.
+All 17 v1 requirements are assigned to exactly one roadmap phase. Ten Phase 1 requirements are complete; three UI requirements and four client-selection/compatibility requirements remain pending.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
@@ -104,23 +112,26 @@ All 14 v1 requirements are assigned to exactly one roadmap phase. All requiremen
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | EXEC-01 | Phase 1 | Complete |
-| EXEC-02 | Phase 2 | Pending |
+| EXEC-02 | Phase 3 | Pending |
 | EXEC-03 | Phase 1 | Complete |
 | EXEC-04 | Phase 1 | Complete |
 | EXEC-05 | Phase 1 | Complete |
 | DEF-01 | Phase 1 | Complete |
 | DEF-02 | Phase 1 | Complete |
 | ERR-01 | Phase 1 | Complete |
-| COMP-01 | Phase 2 | Pending |
-| TEST-01 | Phase 2 | Pending |
-| DOC-01 | Phase 2 | Pending |
+| COMP-01 | Phase 3 | Pending |
+| TEST-01 | Phase 3 | Pending |
+| DOC-01 | Phase 3 | Pending |
+| UI-01 | Phase 2 | Pending |
+| UI-02 | Phase 2 | Pending |
+| UI-03 | Phase 2 | Pending |
 
 **Coverage:**
-- v1 requirements: 14 total
-- Mapped to phases: 14
+- v1 requirements: 17 total
+- Mapped to phases: 17
 - Unmapped: 0
 - Duplicate phase assignments: 0
 
 ---
 *Requirements defined: 2026-10-27*
-*Last updated: 2026-10-29 after approval of revised roadmap mappings; v1 requirements unchanged*
+*Last updated: 2026-11-02 after the user requested Blazor administrator UI as Phase 2 and moved client selection to Phase 3*

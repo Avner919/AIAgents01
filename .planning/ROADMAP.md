@@ -2,12 +2,13 @@
 
 ## Overview
 
-The Exchange Admin API milestone delivers two usable vertical slices: an API-key-protected default launch with an immediate utility PID, effective defaults, launch errors, and overlapping request admission, followed by explicit external-client selection and lifecycle compatibility. Each slice includes console integration, HTTP behavior, isolated verification, and usable configuration examples. The API launches the configured `Exchange.exe`; the caller-selected executable is the external client used by that utility.
+The Exchange Admin API milestone delivers three usable vertical slices: an API-key-protected default launch with an immediate utility PID, effective defaults, launch errors, and overlapping request admission; simple Blazor pages for administrators to operate that default-launch flow; then explicit external-client selection and lifecycle compatibility. Each slice includes appropriate isolated verification and operator instructions. The API launches the configured `Exchange.exe`; the caller-selected executable is the external client used by that utility.
 
 ## Phases
 
 - [x] **Phase 1: Authenticated Default Launch** - Authorized operators launch with class-owned defaults, receive an immediate PID or launch error, and can submit overlapping requests. (completed 2026-11-02)
-- [ ] **Phase 2: Explicit Client Selection and Compatibility** - Operators select a full client path with consistent cleanup, preserved console behavior, and complete operator documentation.
+- [ ] **Phase 2: Blazor Administrator UI** - Administrators use simple Blazor pages to launch with defaults and review acknowledgements, effective settings and errors.
+- [ ] **Phase 3: Explicit Client Selection and Compatibility** - Operators select a full client path with consistent cleanup, preserved console behavior, and complete operator documentation.
 
 ## Phase Details
 
@@ -38,15 +39,33 @@ The Exchange Admin API milestone delivers two usable vertical slices: an API-key
 
 **Discussion before planning:** Settle endpoint/header/configuration names, response and error shapes, utility deployment/configuration working directory, and shared resolution/configuration boundaries so reported defaults match execution. Review broad cleanup and fixed named events before wiring launches; record concurrency limits with this slice. Overlapping admission must be verified in Phase 1. Do not introduce single-flight rejection or queueing or claim concurrent exchange isolation.
 
-### Phase 2: Explicit Client Selection and Compatibility
+### Phase 2: Blazor Administrator UI
 
-**Goal:** An authorized operator can select a full external-client executable path with consistent startup and cleanup, while existing console invocation and the Phase 1 launch contract remain supported and fully documented.
+**Goal:** As a system administrator, I want to use simple Blazor pages to start a default exchange and review its acknowledgement or errors, so that I can operate exchanges through a clear administrative interface.
 **Mode:** mvp
 **Depends on:** Phase 1
+**Requirements:** UI-01, UI-02, UI-03
+**Success Criteria** (what must be TRUE):
+  1. An administrator can open a simple Blazor administration page and initiate the existing default-launch flow without composing a raw HTTP request or using Swagger.
+  2. The page uses the existing authenticated API contract. Credential handling preserves API-key protection and does not embed secrets in published client content, URLs or logs.
+  3. The UI provides clear request-in-progress, success and failure feedback. Success shows the returned PID and six non-secret effective defaults; errors are useful and sanitized. A PID is described as a launch acknowledgement, not completed exchange.
+  4. An administrator can submit another launch after acknowledgement without waiting for the first utility to finish. Isolated UI/API checks cover the launch, result and error flows, and operator instructions describe how to access and configure the UI.
+
+**Plans:** TBD
+
+**Verification:** Test the administrator's Blazor page flow against isolated API/process substitutes. Verify authentication remains enforced, applied defaults and returned PID match the API response, request/error feedback is clear, secrets are absent from rendered content and logs, and another launch is available after acknowledgement. Preserve all Phase 1 regressions and run `dotnet test AIPractice1.slnx` after code changes. Do not run real exchange or installed-client cleanup for UI verification.
+
+**Discussion before planning:** Decide the required pages and simple interaction design, Blazor hosting/rendering mode and placement, administrator access and API-key handling, API connection configuration and local deployment. Keep this slice focused on the delivered default-launch API; full client-path selection remains Phase 3. Do not infer a new identity provider, framework upgrade, monitoring/history API, queue or process-management endpoint from the UI request.
+
+### Phase 3: Explicit Client Selection and Compatibility
+
+**Goal:** As a system operator, I want to select a full external-client executable path with consistent startup and cleanup, so that I can use the selected client while preserving existing console invocation and the authenticated launch contract.
+**Mode:** mvp
+**Depends on:** Phase 2
 **Requirements:** EXEC-02, COMP-01, TEST-01, DOC-01
 **Success Criteria** (what must be TRUE):
   1. An operator can supply a full executable path, including a path containing spaces, through `ExchangeProcessFileName`; the launched `Exchange.exe` receives that selection and uses it for the external client, without changing the API's configured utility target.
-  2. Explicit-path launches preserve the Phase 1 authentication, immediate-response, overlapping-admission, and safe error contracts; invalid selected-client paths produce useful errors before a success response.
+  2. Explicit-path launches preserve the Phase 1 authentication, immediate-response, overlapping-admission, and safe error contracts and the Phase 2 default-launch UI; invalid selected-client paths produce useful errors before a success response.
   3. Existing default console invocation still works, and default and selected-client startup/cleanup follow a consistent lifecycle rather than continuing to assume the original hardcoded client name for overrides.
   4. Invalid executable paths and immediate process-start failures produce useful errors without secrets; launch failures never masquerade as successful PID responses.
   5. Operators can follow configuration instructions and default/explicit-path request and response examples; isolated automated checks demonstrate authentication, defaults, overrides, immediate responses, overlapping admission, cleanup compatibility, and launch failures.
@@ -59,16 +78,19 @@ The Exchange Admin API milestone delivers two usable vertical slices: an API-key
 
 ## Coverage
 
-All 14 v1 requirements map to exactly one phase: 10 in Phase 1 and 4 in Phase 2. No orphans or duplicates. Tests and usable configuration examples accompany both phases; `TEST-01` belongs to Phase 2 where the full approved behavior matrix is complete. `ERR-01` is established for default launches in Phase 1 and extended to selected-client validation in Phase 2. Operator documentation is finalized with `DOC-01` in Phase 2.
+All 17 v1 requirements map to exactly one phase: 10 in Phase 1, 3 UI requirements in Phase 2, and the original 4 remaining requirements in Phase 3. No orphans or duplicates. Each slice includes isolated checks and usable instructions; `TEST-01` belongs to Phase 3 where the full default/override behavior matrix is complete. `ERR-01` is established for default launches in Phase 1 and extended to selected-client validation in Phase 3. Full operator documentation is finalized with `DOC-01` in Phase 3.
+
+**2026-11-02 revision:** The user requested simple administrator UI using Blazor pages as the new Phase 2. The former Phase 2 is now Phase 3, with its original client-selection/compatibility scope retained. Historical Phase 1 artifacts keep their original numbering; their references to the former client-selection Phase 2 now correspond to Phase 3 in this roadmap.
 
 ## Progress
 
-Execution order: Phase 1 → Phase 2. Plans within a phase may run in parallel only where their dependencies permit.
+Execution order: Phase 1 → Phase 2 → Phase 3. Plans within a phase may run in parallel only where their dependencies permit.
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Authenticated Default Launch | 3/3 | Complete    | 2026-11-02 |
-| 2. Explicit Client Selection and Compatibility | 0/TBD | Not started | - |
+| 2. Blazor Administrator UI | 0/TBD | Not started | - |
+| 3. Explicit Client Selection and Compatibility | 0/TBD | Not started | - |
 
 ---
-*Created: 2026-10-27; revised two-phase split approved and applied: 2026-10-29.*
+*Created: 2026-10-27; revised two-phase split: 2026-10-29; Blazor UI insertion and client-selection renumbering requested and applied: 2026-11-02.*
