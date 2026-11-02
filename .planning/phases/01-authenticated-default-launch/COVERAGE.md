@@ -1,4 +1,4 @@
-No external API integration: Phase 01 builds this repository's own authenticated HTTP endpoint and launches an operator-configured local Windows utility through System.Diagnostics.Process; it does not consume an external service API or SDK capability surface.
+No external API integration: Phase 01 exposes a local authenticated HTTP endpoint and starts a Windows utility; it consumes no external service API or SDK.
 
 The existing external exchange client remains behind the unchanged console protocol. This phase proves API admission and immediate process creation using isolated substitutes. No unrelated external API capabilities are added. The API-coverage detector is run against final plans plus the phase roadmap section; this declaration handles any broad lexical detection of the local API/process integration.
 
