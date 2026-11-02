@@ -6,7 +6,7 @@
     {
       "number": "1",
       "name": "Authenticated Default Launch",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "2",
@@ -15,9 +15,9 @@
     }
   ],
   "next": {
-    "command": "$gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "$gsd-progress --next",
+    "label": "Advance to the next step (plan phase 2)",
+    "reason": "Phase 2 of 2 — needs a plan"
   },
-  "updated_at": "2026-11-02T13:27:26.216Z"
+  "updated_at": "2026-11-02T18:28:09.079Z"
 }

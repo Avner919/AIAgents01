@@ -6,7 +6,7 @@ The Exchange Admin API milestone delivers two usable vertical slices: an API-key
 
 ## Phases
 
-- [ ] **Phase 1: Authenticated Default Launch** - Authorized operators launch with class-owned defaults, receive an immediate PID or launch error, and can submit overlapping requests.
+- [x] **Phase 1: Authenticated Default Launch** - Authorized operators launch with class-owned defaults, receive an immediate PID or launch error, and can submit overlapping requests. (completed 2026-11-02)
 - [ ] **Phase 2: Explicit Client Selection and Compatibility** - Operators select a full client path with consistent cleanup, preserved console behavior, and complete operator documentation.
 
 ## Phase Details
@@ -24,7 +24,7 @@ The Exchange Admin API milestone delivers two usable vertical slices: an API-key
   4. Successful default-launch responses contain the utility PID and effective client filename, full executable path, client working directory, input/output directories, and timeout in milliseconds, without credentials or API keys. The response can complete while the utility is still running; the PID acknowledges process creation only.
   5. Two valid overlapping default-launch requests can each receive an immediate utility PID without rejection, queueing, or serialization solely because another exchange is running. Invalid executable paths applicable to this slice and immediate process-start failures return useful errors without secrets or successful PID responses. Admission does not promise independent concurrent external exchanges.
 
-**Plans:** 3/3 plans executed
+**Plans:** 3/3 plans complete
 **Wave 1**
 - [x] 01-01-PLAN.md
 
@@ -67,7 +67,7 @@ Execution order: Phase 1 → Phase 2. Plans within a phase may run in parallel o
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Authenticated Default Launch | 3/3 | In Progress | - |
+| 1. Authenticated Default Launch | 3/3 | Complete    | 2026-11-02 |
 | 2. Explicit Client Selection and Compatibility | 0/TBD | Not started | - |
 
 ---

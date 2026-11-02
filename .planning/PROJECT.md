@@ -2,7 +2,7 @@
 
 ## What This Is
 
-AIAgents01 contains a Windows console utility that coordinates file exchange through an external client executable. This milestone adds a separate ASP.NET Core application with an API-key-protected admin controller that launches `Exchange.exe` and immediately returns its process ID. The caller can supply a full external-client executable path or leave the field blank to use defaults retained in `ExchangeProcess`.
+AIAgents01 contains a Windows console utility that coordinates file exchange through an external client executable. Phase 1 delivers a separate ASP.NET Core application with an API-key-protected admin controller that launches the configured `Exchange.exe`, immediately returns its process ID and reports effective non-secret defaults retained in `ExchangeProcess`. Explicit external-client path selection and matching lifecycle compatibility remain in Phase 2; nonblank selections are currently rejected.
 
 ## Core Value
 
@@ -18,20 +18,21 @@ Existing capabilities inferred from checked source and `.planning/codebase/`; th
 - ✓ Load JSON configuration followed by environment overrides — existing `Exchange/Program.cs` implementation.
 - ✓ Provide process exit codes and error diagnostics for guarded startup/runtime failures — existing `Exchange/Program.cs` implementation and isolated malformed-configuration process test.
 - ✓ Keep the client executable defaults in `ExchangeProcess` — existing class constants.
+- ✓ Separate ASP.NET Core admin controller with API-key authentication and fail-closed startup — Phase 1.
+- ✓ Launch the fixed configured utility as a separate process and immediately return its PID without waiting for completion — Phase 1, isolated HTTP/process verification.
+- ✓ Every approved blank executable input uses shared class-owned defaults and reports exactly six non-secret effective fields — Phase 1.
+- ✓ Blank configured input/output directories remain blank through resolution and child arguments — Phase 1, user amendment D-14.
+- ✓ Per-request immutable settings/environment snapshots agree with child observations, including after valid source changes — Phase 1.
+- ✓ Admit overlapping default launches with distinct PIDs; no automatic queue or single-flight restriction — Phase 1, API admission only.
+- ✓ Categorized safe launch/configuration errors, operator instructions, Swagger root documentation and separate publish outputs — Phase 1.
+- ✓ Isolated authentication/default/snapshot/overlap/failure/publish coverage — Phase 1, 77 passing tests and 11 passed UAT entries; no real external exchange exercised.
 
 ### Active
 
-- [ ] Add a separate ASP.NET Core application containing an admin API controller.
-- [ ] Require an API key for the admin launch endpoint.
 - [ ] Allow the caller to provide an optional full path for the external client executable, corresponding to `ExchangeProcessFileName`.
-- [ ] Launch `Exchange.exe` as a separate operating-system process and pass the selected client executable override to it.
-- [ ] Return immediately after launch with the `Exchange.exe` process ID, without waiting for exchange completion.
-- [ ] Use the existing client executable defaults when the override is omitted or blank.
-- [ ] Inform the caller of all defaults applied when the executable field is blank, including the effective client executable selection.
-- [ ] Retain default values in class `ExchangeProcess`; avoid separately maintained copies in the API.
-- [ ] Add focused automated coverage for authentication, override/default selection, and immediate launch responses using isolated substitutes.
-- [ ] Allow overlapping launch requests without rejecting or queueing solely because another exchange is running.
-- [ ] Report the effective client filename, full executable path, client working directory, input/output directories, and timeout in milliseconds when blank input selects defaults.
+- [ ] Pass the selected client executable override to the separately launched utility and keep launch/cleanup behavior consistent while preserving default console invocation.
+- [ ] Complete isolated automated coverage for explicit selection and compatibility alongside the delivered default-launch coverage.
+- [ ] Finalize operator configuration and request/response examples for both default and explicit-path launches.
 
 The approved v1 requirements and acceptance criteria are tracked in `.planning/REQUIREMENTS.md`.
 
@@ -53,8 +54,8 @@ The approved v1 requirements and acceptance criteria are tracked in `.planning/R
 - Configuration and NLog paths are relative to the working directory; launching the console utility must preserve its expected configuration location.
 - Existing application test: `Tests/ProgramEndToEndTests.cs`, an isolated malformed-configuration startup test that stops before external process management.
 - The complete codebase map is in `.planning/codebase/`, committed as `40920ce`.
-- Source-level risks include broad client-process termination, shared named events, cleanup assumptions, and raw client-argument construction. Relevant changes require focused regression checks.
-- API route, request/response names, API-key header and configuration key, child launch transport, and detailed error responses remain implementation decisions to settle during requirements and phase planning.
+- Broad client-process termination, shared named events and cleanup assumptions remain external lifecycle risks. Client arguments now use four ordered ArgumentList entries; Phase 1 does not establish independent concurrent external exchange.
+- Phase 1 implements POST /admin/exchanges, X-Api-Key, AdminApi configuration, safe ProblemDetails categories and Swagger at the API root. The guide in docs/exchange-api.md records the contract and publish commands. Phase 2 must decide full-path validation, override transport and selected-client lifecycle behavior.
 - A returned process ID confirms that the utility was started; it does not establish that exchange succeeded.
 
 ## Constraints
@@ -72,14 +73,16 @@ The approved v1 requirements and acceptance criteria are tracked in `.planning/R
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Separate ASP.NET Core admin API | User confirmed a separate web application launching the console utility | — Pending implementation |
+| Separate ASP.NET Core admin API | User confirmed a separate web application launching the console utility | Delivered and verified — Phase 1 |
 | Accept a full external-client executable path | User needs to select the client executable per launch | — Pending implementation |
-| Blank or omitted path uses class-owned defaults | Preserve existing behavior and keep defaults in `ExchangeProcess` | — Pending implementation |
-| Report applied defaults to the caller | Caller must know what will be used when leaving the field blank | — Pending implementation |
-| Return immediately with the utility process ID | User selected launch acknowledgement rather than waiting for completion | — Pending implementation |
-| Protect the endpoint with an API key | User selected API-key authentication | — Pending implementation |
-| Allow overlapping launches | User explicitly approved overlap instead of rejecting a second request | — Pending implementation |
-| Return the agreed non-secret default inventory | User confirmed filename, full path, working directory, input/output directories, and millisecond timeout | — Pending implementation |
+| Blank or omitted path uses class-owned defaults | Preserve existing behavior and keep defaults in `ExchangeProcess` | Delivered and verified — Phase 1 |
+| Report applied defaults to the caller | Caller must know what will be used when leaving the field blank | Delivered and verified — Phase 1 |
+| Return immediately with the utility process ID | User selected launch acknowledgement rather than waiting for completion | Delivered and verified — Phase 1 |
+| Protect the endpoint with an API key | User selected API-key authentication | Delivered and verified — Phase 1 |
+| Allow overlapping launches | User explicitly approved overlap instead of rejecting a second request | API admission verified — Phase 1; external isolation not guaranteed |
+| Return the agreed non-secret default inventory | User confirmed filename, full path, working directory, input/output directories, and millisecond timeout | Delivered and verified — Phase 1 |
+| Preserve blank configured exchange directories | User explicitly chose blank input/output settings during execution | Delivered and verified — D-14, Phase 1 |
+| Publish API and utility configuration separately | Referenced utility settings collided with the API appsettings destination | Fixed and verified by bounded filename-only publish smoke — Phase 1 |
 
 ## Evolution
 
@@ -99,4 +102,4 @@ After each milestone:
 4. Update Context with current implementation and verified behavior.
 
 ---
-*Last updated: 2026-10-27 after user approval of v1 requirements*
+*Last updated: 2026-11-02 after Phase 1 verification and transition to Phase 2*
