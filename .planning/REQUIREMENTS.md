@@ -8,7 +8,7 @@
 
 ### Admin API
 
-- [ ] **API-01**: An operator can call an admin POST endpoint hosted in a separate ASP.NET Core application.
+- [x] **API-01**: An operator can call an admin POST endpoint hosted in a separate ASP.NET Core application.
 
 ### Authentication
 
@@ -19,18 +19,18 @@
 
 - [x] **EXEC-01**: An authorized operator can launch the configured `Exchange.exe` as a separate operating-system process.
 - [ ] **EXEC-02**: An operator can provide an optional full external-client executable path through `ExchangeProcessFileName`.
-- [ ] **EXEC-03**: Omitted, null, empty, or whitespace-only executable input selects the existing defaults.
-- [ ] **EXEC-04**: An operator receives the launched utility process ID immediately after process start, without waiting for exchange completion.
-- [ ] **EXEC-05**: An operator can submit overlapping launch requests; an existing exchange process does not by itself cause a request to be rejected or queued.
+- [x] **EXEC-03**: Omitted, null, empty, or whitespace-only executable input selects the existing defaults.
+- [x] **EXEC-04**: An operator receives the launched utility process ID immediately after process start, without waiting for exchange completion.
+- [x] **EXEC-05**: An operator can submit overlapping launch requests; an existing exchange process does not by itself cause a request to be rejected or queued.
 
 ### Defaults
 
-- [ ] **DEF-01**: Default definitions remain in `ExchangeProcess` and are shared with API resolution rather than copied into the API.
-- [ ] **DEF-02**: For blank executable input, the operator receives the effective client filename, full executable path, client working directory, input/output directories, and timeout in milliseconds, excluding credentials.
+- [x] **DEF-01**: Default definitions remain in `ExchangeProcess` and are shared with API resolution rather than copied into the API.
+- [x] **DEF-02**: For blank executable input, the operator receives the effective client filename, full executable path, client working directory, input/output directories, and timeout in milliseconds, excluding credentials.
 
 ### Error Handling
 
-- [ ] **ERR-01**: An operator receives useful errors for invalid executable paths and immediate process-start failures without disclosure of secrets.
+- [x] **ERR-01**: An operator receives useful errors for invalid executable paths and immediate process-start failures without disclosure of secrets.
 
 ### Compatibility
 
@@ -100,17 +100,17 @@ All 14 v1 requirements are assigned to exactly one roadmap phase. All requiremen
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| API-01 | Phase 1 | Pending |
+| API-01 | Phase 1 | Complete |
 | AUTH-01 | Phase 1 | Complete |
 | AUTH-02 | Phase 1 | Complete |
 | EXEC-01 | Phase 1 | Complete |
 | EXEC-02 | Phase 2 | Pending |
-| EXEC-03 | Phase 1 | Pending |
-| EXEC-04 | Phase 1 | Pending |
-| EXEC-05 | Phase 1 | Pending |
-| DEF-01 | Phase 1 | Pending |
-| DEF-02 | Phase 1 | Pending |
-| ERR-01 | Phase 1 | Pending |
+| EXEC-03 | Phase 1 | Complete |
+| EXEC-04 | Phase 1 | Complete |
+| EXEC-05 | Phase 1 | Complete |
+| DEF-01 | Phase 1 | Complete |
+| DEF-02 | Phase 1 | Complete |
+| ERR-01 | Phase 1 | Complete |
 | COMP-01 | Phase 2 | Pending |
 | TEST-01 | Phase 2 | Pending |
 | DOC-01 | Phase 2 | Pending |
