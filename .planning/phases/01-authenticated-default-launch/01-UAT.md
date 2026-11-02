@@ -104,7 +104,7 @@ blocked: 0
 - Preflight API-coverage gate initially found an overlong declaration rationale. Shortened only that rationale; the no-external-service decision remains unchanged. The gate then passed.
 - Legacy commit-claim format is a warning, not a mismatch: task tables identify four commits for 01-01, four for 01-02 and three for 01-03; later metadata commits are excluded from those manual windows. Summaries lack the newer top-level bounded commit-claim fields.
 - No phase UI-SPEC or visual checkpoint is declared by these summaries; no browser session or real launch is required for this coverage confirmation.
-- Canonical phase VERIFICATION.md is still missing. UAT confirmation does not independently mark Phase 1 complete; the verification owner must pass before transition.
+- At UAT initialization the canonical phase VERIFICATION.md was missing. UAT confirmation alone does not mark Phase 1 complete; the verification owner must produce a passing report before transition.
 
 ## Gaps
 

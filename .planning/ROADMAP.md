@@ -13,7 +13,7 @@ The Exchange Admin API milestone delivers two usable vertical slices: an API-key
 
 ### Phase 1: Authenticated Default Launch
 
-**Goal:** An authorized operator can start the separate exchange utility using existing defaults, receive its PID and non-secret effective settings or a useful launch error, and submit another request while the first utility is running.
+**Goal:** As a system operator, I want to start the separate exchange utility through the authenticated admin API using existing defaults and receive its PID and non-secret effective settings or a useful launch error, so that I can submit another request while the first utility is running.
 **Mode:** mvp
 **Depends on:** Nothing (first phase)
 **Requirements:** API-01, AUTH-01, AUTH-02, EXEC-01, EXEC-03, EXEC-04, EXEC-05, DEF-01, DEF-02, ERR-01
