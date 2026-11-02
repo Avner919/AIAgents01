@@ -9,6 +9,8 @@ dotnet publish Exchange.Api/Exchange.Api.csproj -c Release -o .artifacts/publish
 
 The utility folder must contain `Exchange.exe`, its DLL/deps/runtimeconfig and dependencies, `embeddedsettings.json`, `appsettings.json`, and `exchangeNlog.config`. Configure the external client and exchange directories there. Publishing uses the repository's existing utility configuration assets; the operator maintains deployment credentials. Do not commit deployment secrets or print their contents.
 
+The API publish excludes the referenced utility's JSON and NLog deployment files. Its own API configuration belongs in the API folder; utility settings remain in the separate utility folder. This avoids colliding `appsettings.json` publish destinations.
+
 The API runs manually as a Windows console application. Use `Exchange.Api/appsettings.example.json` as the shape for deployment-managed API configuration. Supply a real key manually through deployment configuration or `AdminApi__ApiKey` in the launching process environment. Set `AdminApi__UtilityPath` to the full separately published `Exchange.exe` path. Environment variables override JSON. No agent edits to protected environment files are needed; the application does not load dotenv files.
 
 For a local console deployment, run from the published API folder:
@@ -60,6 +62,8 @@ Input and output directories may remain blank. Empty, whitespace-only or null co
 
 Each request captures settings once and pins the consumed values into that child's environment. The six response fields describe that snapshot. Files must remain present and parseable during child startup; pinning values does not repair missing or malformed files. Credentials are never response fields or API child command arguments.
 
+The utility loader ignores `appsettings.Development.json`. Consumed environment keys accept colon or double-underscore separators; a launch removes colliding aliases before pinning its captured values. A later valid configuration edit does not change those pinned values. Caller-supplied unknown fields do not override utility settings. Each overlapping request gets its own snapshot and PID; response arrival order is unspecified, and identical requests create separate processes.
+
 Errors use sanitized ProblemDetails with a `code` field:
 
 | HTTP | Code | Meaning |
@@ -78,3 +82,12 @@ Errors do not echo keys, credentials, request values, raw parser errors or proce
 ## Verification
 
 Run `dotnet test AIPractice1.slnx` from the repository root. New tests use synthetic configuration and harmless test-owned executables with bounded readiness/release and owned-PID cleanup. Never run a successful real exchange as a routine smoke test: startup and cleanup can terminate installed clients. Real exchange requires a separately authorized environment.
+
+After the test build restores dependencies, the publish smoke test runs these commands into unique temporary folders with a 20-second deadline per publish and a 50-second total deadline:
+
+```powershell
+dotnet publish Exchange/Exchange.csproj --no-restore -c Release -o <temporary-utility-folder>
+dotnet publish Exchange.Api/Exchange.Api.csproj --no-restore -c Release -o <temporary-api-folder>
+```
+
+It checks required filenames and cleans up its owned outputs. It does not read deployment settings or execute the published utility. These checks prove packaging and API launch admission, not successful real exchange or concurrent external-client isolation.

@@ -82,7 +82,9 @@ namespace Exchange.Tests
                 {
                     Exchange = new
                     {
-                        AgentCatalog = "changed client", InFilePath = "changed input", OutFilePath = "changed output",
+                        AgentCatalog = "changed client",
+                        InFilePath = "changed input",
+                        OutFilePath = "changed output",
                         Agent = new { Timeout = 9876, Login = "changed-synthetic-user", Password = "changed-synthetic-password" }
                     }
                 }));

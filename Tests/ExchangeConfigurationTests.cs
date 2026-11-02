@@ -66,8 +66,12 @@ namespace Exchange.Tests
             var source = deployment.EnvironmentValues();
             var leaves = new Dictionary<string, string>
             {
-                ["AgentCatalog"] = "client folder", ["InFilePath"] = "pinned input", ["OutFilePath"] = "pinned output",
-                ["Agent:Timeout"] = "4321", ["Agent:Login"] = "synthetic-user", ["Agent:Password"] = "synthetic-password"
+                ["AgentCatalog"] = "client folder",
+                ["InFilePath"] = "pinned input",
+                ["OutFilePath"] = "pinned output",
+                ["Agent:Timeout"] = "4321",
+                ["Agent:Login"] = "synthetic-user",
+                ["Agent:Password"] = "synthetic-password"
             };
             foreach (var pair in leaves)
             {
@@ -84,8 +88,13 @@ namespace Exchange.Tests
             }
             File.WriteAllText(Path.Combine(deployment.DirectoryPath, "appsettings.json"), JsonSerializer.Serialize(new
             {
-                Exchange = new { AgentCatalog = "other client", InFilePath = "other input", OutFilePath = "other output",
-                    Agent = new { Login = "changed-user", Password = "changed-password", Timeout = 9999 } }
+                Exchange = new
+                {
+                    AgentCatalog = "other client",
+                    InFilePath = "other input",
+                    OutFilePath = "other output",
+                    Agent = new { Login = "changed-user", Password = "changed-password", Timeout = 9999 }
+                }
             }));
             foreach (var leaf in leaves.Keys)
             {

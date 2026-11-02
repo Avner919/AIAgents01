@@ -28,10 +28,12 @@ namespace Exchange.Tests
                     Assert.True(File.Exists(Path.Combine(utility, name)), "Missing utility publish asset: " + name);
                 }
                 await PublishAsync(repository, "Exchange.Api/Exchange.Api.csproj", api, totalDeadline.Token);
-                foreach (var name in new[] { "Exchange.Api.dll", "Exchange.Api.deps.json", "Exchange.Api.runtimeconfig.json" })
+                foreach (var name in new[] { "Exchange.Api.exe", "Exchange.Api.dll", "Exchange.Api.deps.json", "Exchange.Api.runtimeconfig.json", "Exchange.dll" })
                 {
                     Assert.True(File.Exists(Path.Combine(api, name)), "Missing API publish asset: " + name);
                 }
+                Assert.False(File.Exists(Path.Combine(api, "embeddedsettings.json")), "Utility settings leaked into API publish.");
+                Assert.False(File.Exists(Path.Combine(api, "exchangeNlog.config")), "Utility logging configuration leaked into API publish.");
                 Assert.False(totalDeadline.IsCancellationRequested, "Publish smoke exceeded its total deadline.");
                 output.WriteLine("Publish smoke completed in {0:F2} seconds; filenames inspected only.", elapsed.Elapsed.TotalSeconds);
             }
@@ -46,8 +48,11 @@ namespace Exchange.Tests
         {
             var info = new ProcessStartInfo("dotnet")
             {
-                WorkingDirectory = repository, UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true
+                WorkingDirectory = repository,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
             };
             foreach (var argument in new[] { "publish", project, "--no-restore", "-c", "Release", "-o", destination, "--nologo" })
             {
