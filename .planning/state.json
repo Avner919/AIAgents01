@@ -20,9 +20,9 @@
     }
   ],
   "next": {
-    "command": "$gsd-discuss-phase 2",
-    "label": "Discuss the Blazor administrator UI",
-    "reason": "Phase 2 of 3 — decide pages, hosting/rendering and credential handling before planning"
+    "command": "$gsd-plan-phase 2",
+    "label": "Plan the Blazor administrator UI",
+    "reason": "Phase 2 discussion complete; 02-CONTEXT.md captures the approved decisions"
   },
-  "updated_at": "2026-11-02T18:39:03.703Z"
+  "updated_at": "2026-11-03T14:06:57.332Z"
 }
