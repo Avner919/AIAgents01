@@ -27,6 +27,7 @@ namespace Exchange.Tests.Fixtures
 
         public const string Key = "synthetic-test-key";
         public HttpClient Client { get; }
+        public IServiceProvider Services => _app.Services;
 
         public static async Task<ApiHostFixture> StartAsync(UtilityDeploymentFixture deployment,
             Func<IReadOnlyDictionary<string, string>>? environment = null, IUtilityProcessLauncher? launcher = null,
