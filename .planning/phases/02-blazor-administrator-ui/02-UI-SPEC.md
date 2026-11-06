@@ -72,7 +72,7 @@ Accent reserved for Sign in in the signed-out view and Start exchange in the sig
 | Page heading | Exchange administration |
 | API key form | API key; Sign in |
 | Primary CTA | Start exchange |
-| Empty result heading | No process started yet |
+| Empty result heading | No launch acknowledgment yet |
 | Empty result body | Start an exchange to see the process ID and effective defaults. |
 | Validation progress | Checking API key… |
 | Launch progress | Starting process… |

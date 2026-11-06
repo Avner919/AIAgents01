@@ -101,6 +101,8 @@ namespace Exchange.Tests
             await page.SignInAsync("synthetic-key");
             await page.ClickAsync("Start exchange");
             Assert.Contains(AdminApiOutcome.UnknownMessage, page.Text);
+            Assert.Contains("No launch acknowledgment yet", page.Text);
+            Assert.DoesNotContain("No process started yet", page.Text);
             Assert.DoesNotContain("SENSITIVE_SENTINEL", page.Text);
             Assert.DoesNotContain("Process started", page.Text);
             Assert.False(page.LaunchDisabled);

@@ -44,7 +44,7 @@ namespace Exchange.Tests
             Assert.DoesNotContain("API documentation", page.Text);
             await page.SignInAsync(ApiHostFixture.Key);
             Assert.Contains("API documentation", page.Text);
-            Assert.Contains("No process started yet", page.Text);
+            Assert.Contains("No launch acknowledgment yet", page.Text);
             await page.ClickAsync("Start exchange");
             Assert.Contains("Process ID and effective defaults", page.Text);
             Assert.Contains("Timeout (milliseconds)", page.Text);
