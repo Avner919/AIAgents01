@@ -1,0 +1,6 @@
+[
+  {"id":"sign-in","text":"API key sign-in form with loading and error states","elements":["form"]},
+  {"id":"actions","text":"Start exchange and sign out buttons with pending disabled state","elements":["interactive-control"]},
+  {"id":"results","text":"Single previous or current acknowledgement table with long paths and six direct defaults","elements":["list-collection","static-content"]},
+  {"id":"documentation","text":"API documentation navigation link","elements":["nav"]}
+]
