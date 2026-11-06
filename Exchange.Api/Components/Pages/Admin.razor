@@ -16,16 +16,17 @@
             <label for="api-key">API key</label>
             <input id="api-key" type="password" autocomplete="off" value="@_input"
                    @onchange="InputChanged" disabled="@_busy" />
-            <button type="submit" disabled="@_busy">Sign in</button>
+            <button class="primary" type="submit" disabled="@_busy">Sign in</button>
         </form>
     }
     else
     {
-        <button type="button" @onclick="StartAsync" disabled="@_busy">Start exchange</button>
+        <button class="primary" type="button" @onclick="StartAsync" disabled="@_busy">Start exchange</button>
         <button type="button" @onclick="SignOutAsync">Sign out</button>
+        <nav aria-label="Documentation"><a href="/">API documentation</a></nav>
         @if (_result != null)
         {
-            <section aria-label="Launch result">
+            <section aria-label="Launch result" aria-live="polite">
                 <h2>@(_previous ? "Previous launch" : "Process started")</h2>
                 <p>The process was created. This does not confirm exchange completion.</p>
                 <table>
@@ -42,8 +43,15 @@
                 </table>
             </section>
         }
+        else
+        {
+            <section aria-label="Launch result" aria-live="polite">
+                <h2>No process started yet</h2>
+                <p>Start an exchange to see the process ID and effective defaults.</p>
+            </section>
+        }
     }
-    <p role="status" aria-live="polite">@(_busy ? (_authenticated ? "Starting process…" : "Checking API key…") : "")</p>
+    <p class="status" role="status" aria-live="polite">@(_busy ? (_authenticated ? "Starting process…" : "Checking API key…") : "")</p>
     @if (_message != null)
     {
         <div role="alert">

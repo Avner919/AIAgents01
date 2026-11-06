@@ -31,9 +31,9 @@ namespace Exchange.Tests.Fixtures
 
         public static async Task<ApiHostFixture> StartAsync(UtilityDeploymentFixture deployment,
             Func<IReadOnlyDictionary<string, string>>? environment = null, IUtilityProcessLauncher? launcher = null,
-            Action<WebApplicationBuilder>? configure = null)
+            Action<WebApplicationBuilder>? configure = null, string? webRoot = null)
         {
-            var app = ApiApplication.Build([], builder =>
+            var app = ApiApplication.Build(webRoot == null ? [] : ["--webroot", webRoot], builder =>
             {
                 builder.Configuration.Sources.Clear();
                 builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
