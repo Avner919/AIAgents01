@@ -1,0 +1,5 @@
+[
+  {"id":"UI-01","text":"An administrator can use simple Blazor pages to initiate the existing default exchange launch without composing HTTP requests or using Swagger."},
+  {"id":"UI-02","text":"The Blazor UI uses the existing authenticated API contract while keeping API keys and credentials out of published client content, URLs and logs."},
+  {"id":"UI-03","text":"The UI presents request progress, the returned PID and six non-secret effective defaults, and sanitized errors; another launch can be submitted after acknowledgement without waiting for exchange completion."}
+]

@@ -51,7 +51,17 @@ The Exchange Admin API milestone delivers three usable vertical slices: an API-k
   3. The UI provides clear request-in-progress, success and failure feedback. Success shows the returned PID and six non-secret effective defaults; errors are useful and sanitized. A PID is described as a launch acknowledgement, not completed exchange.
   4. An administrator can submit another launch after acknowledgement without waiting for the first utility to finish. Isolated UI/API checks cover the launch, result and error flows, and operator instructions describe how to access and configure the UI.
 
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+**Wave 1**
+- [ ] 02-01-PLAN.md — End-to-end Blazor sign-in/default-launch tracer and browser-session boundaries (wave 1).
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02-02-PLAN.md — Clear launch feedback, request isolation and repeated/overlapping admission (wave 2).
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 02-03-PLAN.md — Compact local UI, published assets, IDE startup and operator instructions (wave 3).
 
 **Verification:** Test the administrator's Blazor page flow against isolated API/process substitutes. Verify authentication remains enforced, applied defaults and returned PID match the API response, request/error feedback is clear, secrets are absent from rendered content and logs, and another launch is available after acknowledgement. Preserve all Phase 1 regressions and run `dotnet test AIPractice1.slnx` after code changes. Do not run real exchange or installed-client cleanup for UI verification.
 
