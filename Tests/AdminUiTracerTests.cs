@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text;
 
 using Exchange.Api.Components.Pages;
 using Exchange.Api.Services;
@@ -101,18 +100,15 @@ namespace Exchange.Tests
 
         private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public string Text => string.Concat(Frames().Select(f => f.FrameType switch
-        {
-            RenderTreeFrameType.Text => f.TextContent,
-            RenderTreeFrameType.Markup => f.MarkupContent,
-            _ => ""
-        }));
+        public string Text => string.Concat(Frames().Select(f =>
+            f.FrameType == RenderTreeFrameType.Text ? f.TextContent
+                : f.FrameType == RenderTreeFrameType.Markup ? f.MarkupContent : ""));
 
         private RenderTreeFrame[] Frames()
         {
             if (_error != null) { throw new InvalidOperationException("Component rendering failed.", _error); }
             var frames = GetCurrentRenderTreeFrames(_root);
-            return frames.Array.Take(frames.Count).ToArray();
+            return [.. frames.Array.Take(frames.Count)];
         }
 
         private (ulong Handler, bool Disabled) Find(string tag, string? text, string eventName)
@@ -144,8 +140,8 @@ namespace Exchange.Tests
 
         private Task EventAsync(string tag, string? text, string eventName, EventArgs args) => Dispatcher.InvokeAsync(async () =>
         {
-            var control = Find(tag, text, eventName);
-            await DispatchEventAsync(control.Handler, null, args);
+            var (Handler, Disabled) = Find(tag, text, eventName);
+            await DispatchEventAsync(Handler, null, args);
             if (_error != null) { throw new InvalidOperationException("Component event failed.", _error); }
         });
 

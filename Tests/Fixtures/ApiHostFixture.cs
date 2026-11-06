@@ -43,7 +43,7 @@ namespace Exchange.Tests.Fixtures
                 });
                 builder.Logging.ClearProviders();
                 builder.WebHost.ConfigureKestrel(o => o.Listen(IPAddress.Loopback, 0));
-                builder.Services.AddSingleton<Func<IReadOnlyDictionary<string, string>>>(environment ?? (() => deployment.EnvironmentValues()));
+                builder.Services.AddSingleton(environment ?? (() => deployment.EnvironmentValues()));
                 if (launcher != null)
                 {
                     builder.Services.AddSingleton(launcher);
@@ -84,14 +84,15 @@ namespace Exchange.Tests.Fixtures
         public HttpClient Client { get; private set; } = null!;
         public string Logs => string.Join('\n', _logs);
 
-        public async Task StartAsync(UtilityDeploymentFixture deployment, string? jsonKey, string? environmentKey = null)
+        public async Task StartAsync(UtilityDeploymentFixture deployment, string? jsonKey, string? environmentKey = null,
+            string? executablePath = null, string? webRoot = null)
         {
             Directory.CreateDirectory(_directory);
             File.WriteAllText(Path.Combine(_directory, "appsettings.json"), JsonSerializer.Serialize(new
             {
-                AdminApi = new { ApiKey = jsonKey, UtilityPath = deployment.UtilityPath }
+                AdminApi = new { ApiKey = jsonKey, deployment.UtilityPath }
             }));
-            var info = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "ApiApp", "Exchange.Api.exe"))
+            var info = new ProcessStartInfo(executablePath ?? Path.Combine(AppContext.BaseDirectory, "ApiApp", "Exchange.Api.exe"))
             {
                 WorkingDirectory = _directory,
                 UseShellExecute = false,
@@ -101,6 +102,13 @@ namespace Exchange.Tests.Fixtures
             };
             info.ArgumentList.Add("--urls");
             info.ArgumentList.Add("http://127.0.0.1:0");
+            info.ArgumentList.Add("--contentRoot");
+            info.ArgumentList.Add(_directory);
+            if (webRoot != null)
+            {
+                info.ArgumentList.Add("--webroot");
+                info.ArgumentList.Add(webRoot);
+            }
             info.Environment.Clear();
             foreach (var pair in deployment.EnvironmentValues().Where(p =>
                 !p.Key.Replace("__", ":").StartsWith("AdminApi:", StringComparison.OrdinalIgnoreCase)

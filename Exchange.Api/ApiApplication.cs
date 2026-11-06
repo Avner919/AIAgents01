@@ -95,7 +95,7 @@ namespace Exchange.Api
                     app.Logger.LogWarning("Admin API request failed: {Code}", code);
                     context.Response.Clear();
                     context.Response.StatusCode = status;
-                    await context.Response.WriteAsJsonAsync(ApiProblem.Create(status, code), options: (System.Text.Json.JsonSerializerOptions?)null,
+                    await context.Response.WriteAsJsonAsync(ApiProblem.Create(status, code), options: null,
                         contentType: "application/problem+json", cancellationToken: context.RequestAborted);
                 }
             });

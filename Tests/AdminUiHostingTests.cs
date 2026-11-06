@@ -4,8 +4,6 @@ using System.Text.Json;
 using Exchange.Api.Services;
 using Exchange.Tests.Fixtures;
 
-using Microsoft.AspNetCore.Hosting;
-
 using Xunit;
 
 namespace Exchange.Tests

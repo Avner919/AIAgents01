@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Exchange.Tests.Fixtures
@@ -45,7 +46,27 @@ namespace Exchange.Tests.Fixtures
 
         public void Dispose()
         {
-            Directory.Delete(Path.GetDirectoryName(DirectoryPath)!, true);
+            var directory = Path.GetFullPath(Path.GetDirectoryName(DirectoryPath)!);
+            var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "Exchange.Tests"));
+            if (!directory.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Fixture cleanup must remain in its owned temporary subtree.");
+            }
+            var elapsed = Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+                    Directory.Delete(directory, true);
+                    return;
+                }
+                catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException)
+                    && elapsed.Elapsed < TimeSpan.FromSeconds(2))
+                {
+                    // Back off only after an observed Windows image-file lock; never skip cleanup.
+                    Thread.Sleep(50);
+                }
+            }
         }
     }
 }

@@ -21,7 +21,21 @@ For a local console deployment, run from the published API folder:
 
 Stop the API with Ctrl+C. Configure HTTPS before sending API keys across a remote network. The process identity needs read/execute access to the utility/client, access to exchange folders, Windows events and the existing log location. Startup refuses a missing/blank server key, invalid utility target, or missing/invalid required utility configuration. Startup checks inspect configuration; they do not run exchange.
 
-Open `http://127.0.0.1:5080/` for Swagger UI. The launch profile opens this root URL automatically. Swagger is available in both Development and Production; its OpenAPI document is at `/swagger/v1/swagger.json`. Use **Authorize** to supply `X-Api-Key`; the configured key is never embedded in the UI or document. Opening documentation does not launch the utility. Executing the authenticated POST does initiate the configured utility.
+Open `http://127.0.0.1:5080/admin` for the administrator UI. The launch profile opens `/admin` automatically. Swagger remains at `http://127.0.0.1:5080/` in both Development and Production; its OpenAPI document is at `/swagger/v1/swagger.json`. Use **Authorize** there to supply `X-Api-Key`; the configured key is never embedded in published UI content or the document. Opening a page or signing in does not launch the utility. Executing an authenticated launch does initiate it.
+
+## Administrator UI
+
+The supported UI deployment is one Exchange.Api app on this computer, listening on `http://127.0.0.1:5080`. The server-side UI client uses that fixed loopback origin with a 10-second request deadline; it does not derive a destination from Host/forwarded headers, follow redirects, use a proxy, or retry automatically. Changing the listener port requires adapting that fixed UI origin as well; ordinary external API callers can still use their configured listener. Remote/network UI deployment is outside this phase.
+
+Enter the existing API key in the password field and select **Sign in**. The read-only `GET /admin/session` checks the key using the existing API authentication and returns 204 or generic 401 with no process launch. No separate accounts or Remember me option exist. The launch controls and a small **API documentation** link appear only after successful sign-in.
+
+The key stays in private server-circuit memory and this tab's `sessionStorage`, not localStorage, persistent cookies, URLs, published HTML, diagnostics or logs. Refresh validates the stored key again without launching and clears previous results. A transient disconnect can reconnect to the same retained circuit for up to 30 seconds without a new launch. A fresh page session requires sign-in. Browser restore or tab duplication may preserve/copy a page session, so closing/reopening a browser is not a guaranteed erasure mechanism. Select **Sign out** to clear the stored key and visible results. Rejected keys do the same automatically. If storage cannot be cleared, close the tab as instructed. Origin-local scripts can access sessionStorage; this UI loads no third-party scripts or remote assets.
+
+**Start exchange** immediately submits one default launch, with no confirmation dialog. Its button is disabled only while that request is pending. After acknowledgment, another exchange may be started while the earlier process is still running. The PID confirms process creation only, not readiness, completed exchange or success. API admission of overlapping launches does not guarantee isolated external exchanges.
+
+The result table displays the PID and all six non-secret effective defaults. Input/output directories may be visibly blank and are not replaced with invented paths. The last successful result stays labeled **Previous launch** during a later request or after its failure; only a new successful acknowledgment replaces it. Latest failures are displayed separately with **Diagnostic details** limited to HTTP status and a recognized safe code.
+
+Timeout, lost connection or unreadable/invalid acknowledgment shows: **Launch status unknown. The process may have started. Check before trying again.** There is no automatic retry. Verify the situation before a new deliberate launch click. Sign-in failures never initiate a launch.
 
 ## Default launch
 
@@ -50,7 +64,7 @@ Success is HTTP 200 with this shape (paths and PID below are synthetic):
 }
 ```
 
-No body, JSON `null`, `{}`, and a null, empty or whitespace-only `exchangeProcessFileName` select the same defaults. Nonblank executable input returns HTTP 400 `unsupported_client_override` in this phase; explicit client selection belongs to Phase 2. The request never changes the configured utility target.
+No body, JSON `null`, `{}`, and a null, empty or whitespace-only `exchangeProcessFileName` select the same defaults. Nonblank executable input returns HTTP 400 `unsupported_client_override` in this phase; explicit client selection belongs to Phase 3. The request never changes the configured utility target.
 
 The PID acknowledges OS process creation immediately. It does not confirm readiness, completion or exchange success; later utility failure cannot change the launch response. Each accepted request creates a process. Overlapping launches are admitted, but existing fixed named events and broad client-process cleanup can interfere with concurrent real exchanges. Independent exchange isolation is not guaranteed. There is no queue, status/history endpoint or completion wait.
 
@@ -90,4 +104,4 @@ dotnet publish Exchange/Exchange.csproj --no-restore -c Release -o <temporary-ut
 dotnet publish Exchange.Api/Exchange.Api.csproj --no-restore -c Release -o <temporary-api-folder>
 ```
 
-It checks required filenames and cleans up its owned outputs. It does not read deployment settings or execute the published utility. These checks prove packaging and API launch admission, not successful real exchange or concurrent external-client isolation.
+It checks required filenames and starts the published API with unique test-owned synthetic configuration and its published web root. It fetches the administrator page, CSS, Blazor bootstrap and existing Swagger routes, and checks read-only valid/invalid key validation. It makes no launch POST and never executes the published real utility. Outputs and the owned API process are cleaned up. These checks prove packaging and API launch admission, not successful real exchange or concurrent external-client isolation.

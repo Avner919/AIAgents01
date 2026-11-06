@@ -52,7 +52,7 @@ namespace Exchange.Tests
                 if (request.Method == HttpMethod.Get) { return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent)); }
                 return Task.FromResult(++posts == 1 ? AdminTestHttp.Success() : new HttpResponseMessage((HttpStatusCode)status)
                 {
-                    Content = new StringContent("{\"code\":\"utility_start_failed\",\"title\":\"SENSITIVE_SENTINEL\",\"detail\":\"<script>bad()</script>\"}")
+                    Content = new StringContent(/*lang=json,strict*/ "{\"code\":\"utility_start_failed\",\"title\":\"SENSITIVE_SENTINEL\",\"detail\":\"<script>bad()</script>\"}")
                 });
             }));
             await using var page = await AdminComponentRenderer.CreateAsync(new AdminApiClient(client));
@@ -92,7 +92,7 @@ namespace Exchange.Tests
                     {
                         "html" => "<html>SENSITIVE_SENTINEL</html>",
                         "missing" => "{}",
-                        "invalid" => "{\"processId\":-1,\"defaults\":{}}",
+                        "invalid" => /*lang=json,strict*/ "{\"processId\":-1,\"defaults\":{}}",
                         _ => new string('x', 70000)
                     })
                 });

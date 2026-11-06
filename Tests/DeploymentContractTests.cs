@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using System.Net;
+
+using Exchange.Tests.Fixtures;
 
 using Xunit;
 using Xunit.Abstractions;
@@ -34,13 +37,56 @@ namespace Exchange.Tests
                 }
                 Assert.False(File.Exists(Path.Combine(api, "embeddedsettings.json")), "Utility settings leaked into API publish.");
                 Assert.False(File.Exists(Path.Combine(api, "exchangeNlog.config")), "Utility logging configuration leaked into API publish.");
+                Assert.True(File.Exists(Path.Combine(api, "wwwroot", "admin.css")), "Missing published admin stylesheet.");
+                using var deployment = new UtilityDeploymentFixture();
+                await using (var host = new OwnedApiProcess())
+                {
+                    await host.StartAsync(deployment, ApiHostFixture.Key,
+                        executablePath: Path.Combine(api, "Exchange.Api.exe"), webRoot: Path.Combine(api, "wwwroot"));
+                    foreach (var path in new[] { "/admin", "/admin.css", "/_framework/blazor.web.js", "/", "/index.js", "/swagger/v1/swagger.json" })
+                    {
+                        using var response = await host.Client.GetAsync(path, totalDeadline.Token);
+                        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+                        var body = await response.Content.ReadAsStringAsync(totalDeadline.Token);
+                        Assert.NotEmpty(body);
+                        Assert.DoesNotContain(ApiHostFixture.Key, body);
+                        if (path == "/admin") { Assert.Contains("_framework/blazor.web.js", body); }
+                        if (path == "/admin.css") { Assert.Equal("text/css", response.Content.Headers.ContentType?.MediaType); }
+                    }
+                    using var rejected = await host.Client.GetAsync("admin/session", totalDeadline.Token);
+                    Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+                    using var request = new HttpRequestMessage(HttpMethod.Get, "admin/session");
+                    request.Headers.Add("X-Api-Key", ApiHostFixture.Key);
+                    using var accepted = await host.Client.SendAsync(request, totalDeadline.Token);
+                    Assert.Equal(HttpStatusCode.NoContent, accepted.StatusCode);
+                }
                 Assert.False(totalDeadline.IsCancellationRequested, "Publish smoke exceeded its total deadline.");
-                output.WriteLine("Publish smoke completed in {0:F2} seconds; filenames inspected only.", elapsed.Elapsed.TotalSeconds);
+                output.WriteLine("Publish smoke completed in {0:F2} seconds; published API served synthetic configuration without utility execution.", elapsed.Elapsed.TotalSeconds);
             }
             finally
             {
                 // The verified unique temp subtree contains only outputs owned by these publish processes.
-                Directory.Delete(directory, true);
+                await DeletePublishedOutputsAsync(directory);
+            }
+        }
+
+        private static async Task DeletePublishedOutputsAsync(string directory)
+        {
+            // Windows can retain an image-file lock briefly after the owned process exits.
+            // Retry only this verified unique output subtree; still fail if deletion never succeeds.
+            var elapsed = Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+                    Directory.Delete(directory, true);
+                    return;
+                }
+                catch (Exception ex) when ((ex is IOException or UnauthorizedAccessException)
+                    && elapsed.Elapsed < TimeSpan.FromSeconds(2))
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(50));
+                }
             }
         }
 

@@ -30,8 +30,8 @@ namespace Exchange.Tests
             {
                 calls++;
                 return Task.FromResult(AdminTestHttp.Success());
-            }))
-            { BaseAddress = new Uri(address) };
+            }));
+            client.BaseAddress = new Uri(address);
             Assert.Throws<ArgumentException>(() => new AdminApiClient(client));
             Assert.Equal(0, calls);
         }
@@ -132,7 +132,7 @@ namespace Exchange.Tests
             var api = new AdminApiClient(client);
             var outcomes = await Task.WhenAll(api.LaunchAsync("first-synthetic-key"), api.LaunchAsync("second-synthetic-key"));
             Assert.All(outcomes, outcome => Assert.Equal(AdminApiStatus.Success, outcome.Status));
-            Assert.Equal(new[] { "first-synthetic-key", "second-synthetic-key" }, seen.Order().ToArray());
+            Assert.Equal<string>(new[] { "first-synthetic-key", "second-synthetic-key" }, seen.Order());
         }
 
         private sealed class UiOwnedLauncher(Func<OwnedChildFixture> owner) : IUtilityProcessLauncher
