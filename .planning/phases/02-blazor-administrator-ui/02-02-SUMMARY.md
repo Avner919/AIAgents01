@@ -43,7 +43,7 @@ The tracer's feedback implementation now has adversarial event-driven coverage: 
 ## Task Commits
 
 - 02-02-01: `35ab16d` — ten feedback interaction cases.
-- 02-02-02: task commit immediately preceding this summary — nine transport/isolation cases and fixture service access.
+- 02-02-02: `a409d42` — nine transport/isolation cases and fixture service access.
 
 ## Verification
 
