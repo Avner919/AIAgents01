@@ -99,10 +99,6 @@ namespace Exchange.Api
                         contentType: "application/problem+json", cancellationToken: context.RequestAborted);
                 }
             });
-            app.UseAuthentication();
-            app.UseAuthorization();
-            app.UseStaticFiles();
-            app.UseAntiforgery();
             app.Use(async (context, next) =>
             {
                 if (context.Request.Path.StartsWithSegments("/admin"))
@@ -111,6 +107,10 @@ namespace Exchange.Api
                 }
                 await next(context);
             });
+            app.UseAuthentication();
+            app.UseAuthorization();
+            app.UseStaticFiles();
+            app.UseAntiforgery();
             app.UseSwagger();
             app.UseSwaggerUI(options =>
             {
