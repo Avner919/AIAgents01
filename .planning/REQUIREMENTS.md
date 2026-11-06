@@ -46,9 +46,9 @@
 
 ### Administrator UI
 
-- [ ] **UI-01**: An administrator can use simple Blazor pages to initiate the existing default exchange launch without composing HTTP requests or using Swagger.
-- [ ] **UI-02**: The Blazor UI uses the existing authenticated API contract while keeping API keys and credentials out of published client content, URLs and logs.
-- [ ] **UI-03**: The UI presents request progress, the returned PID and six non-secret effective defaults, and sanitized errors; another launch can be submitted after acknowledgement without waiting for exchange completion.
+- [x] **UI-01**: An administrator can use simple Blazor pages to initiate the existing default exchange launch without composing HTTP requests or using Swagger.
+- [x] **UI-02**: The Blazor UI uses the existing authenticated API contract while keeping API keys and credentials out of published client content, URLs and logs.
+- [x] **UI-03**: The UI presents request progress, the returned PID and six non-secret effective defaults, and sanitized errors; another launch can be submitted after acknowledgement without waiting for exchange completion.
 
 ## User Stories
 
@@ -122,9 +122,9 @@ All 17 v1 requirements are assigned to exactly one roadmap phase. Ten Phase 1 re
 | COMP-01 | Phase 3 | Pending |
 | TEST-01 | Phase 3 | Pending |
 | DOC-01 | Phase 3 | Pending |
-| UI-01 | Phase 2 | Pending |
-| UI-02 | Phase 2 | Pending |
-| UI-03 | Phase 2 | Pending |
+| UI-01 | Phase 2 | Complete |
+| UI-02 | Phase 2 | Complete |
+| UI-03 | Phase 2 | Complete |
 
 **Coverage:**
 - v1 requirements: 17 total

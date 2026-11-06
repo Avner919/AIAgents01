@@ -1,15 +1,15 @@
 ---
 phase: "02"
 slug: "blazor-administrator-ui"
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-11-06"
 ---
 
 # Phase 2 — Validation Strategy
 
-Finalized planning contract for 02-01 through 02-03. Research was explicitly skipped after two stalled attempts. This remains draft, nyquist_compliant false and wave_0_complete false: implementation, test discovery and browser observations have not been executed. Plan-file schema validation is not application validation.
+Execution coverage audited on 2026-11-06 against actual source, all six task commands and the final TRX: 109 passed, 0 failed, 0 skipped. All three UI requirements have green automated coverage and all task prerequisites exist. Research was skipped by user choice. Browser smoke was observed; formal user acceptance remains separate and pending.
 
 ## Test Infrastructure
 
@@ -19,7 +19,7 @@ Finalized planning contract for 02-01 through 02-03. Research was explicitly ski
 | Config file | Tests/Exchange.Tests.csproj |
 | Quick run command | `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~Admin` |
 | Full suite command | `dotnet test AIPractice1.slnx` |
-| Runtime | To be measured during execution; task tests target under 60 seconds; publish smoke retains bounded deadlines |
+| Runtime | Final test duration about 34 seconds; focused groups under 10 seconds; publish retains 20-second subprocess / 50-second total limits |
 
 The first tracer creates AdminComponentRenderer and fake IJSRuntime helpers in Tests/AdminUiTracerTests.cs. It dispatches actual rendered change/submit/click event-handler IDs on the renderer Dispatcher, captures updated frames and drives OnAfterRenderAsync. The tracer uses the production AdminApiClient against ApiHostFixture and CountingLauncher, proving component interaction through real HTTP/authentication. No bUnit, browser download or new package is assumed; Tests/Exchange.Tests.csproj already references Microsoft.AspNetCore.App. Static HTTP HTML checks alone are insufficient.
 
@@ -40,16 +40,16 @@ The first tracer creates AdminComponentRenderer and fake IJSRuntime helpers in T
 
 ## Per-Task Validation Map
 
-All commands run from the repository root. A zero selected/discovered test count fails the task even when dotnet exits successfully. New test classes below are execution prerequisites, not files claimed to exist already. Create them in the owning task before expecting a passing command.
+All commands run from the repository root. A zero selected/discovered test count fails the task even when dotnet exits successfully. All referenced test classes and the shared event renderer now exist and were discovered in the final full solution run.
 
 | Task ID | Plan / wave | Requirement | Type / automated command | Threat refs | Prerequisite / status |
 |---|---|---|---|---|---|
-| 02-01-01 | 02-01 / 1 | UI-01, UI-02, UI-03 | Real component-event → HTTP tracer: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiTracerTests` | T-02-01, T-02-02 | MISSING: task creates AdminUiTracerTests and reusable renderer first; execution pending |
-| 02-01-02 | 02-01 / 1 | UI-02 | Session interactions: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiSessionTests` | T-02-03, T-02-04 | MISSING: task creates AdminUiSessionTests; tracer must pass first |
-| 02-02-01 | 02-02 / 2 | UI-01, UI-03 | Feedback interactions: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiFeedbackTests` | T-02-05, T-02-06, T-02-08 | MISSING: task creates AdminUiFeedbackTests; 02-01 complete |
-| 02-02-02 | 02-02 / 2 | UI-01, UI-02, UI-03 | Transport/overlap: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminApiClientTests` | T-02-02, T-02-03, T-02-05, T-02-07 | MISSING: task creates AdminApiClientTests; loopback listeners/owned children only |
-| 02-03-01 | 02-03 / 3 | UI-01, UI-03 | Hosting/static/profile: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiHostingTests` | T-02-10, T-02-11 | MISSING: task creates AdminUiHostingTests; 02-02 complete |
-| 02-03-02 | 02-03 / 3 | UI-01, UI-02, UI-03 | Published API/asset smoke: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~DeploymentContractTests` | T-02-09, T-02-10, T-02-11 | Existing test class extended for CSS/framework HTTP and published app; execution pending |
+| 02-01-01 | 02-01 / 1 | UI-01, UI-02, UI-03 | Real component-event → HTTP tracer: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiTracerTests` | T-02-01, T-02-02 | PASS: 2 tracer tests |
+| 02-01-02 | 02-01 / 1 | UI-02 | Session interactions: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiSessionTests` | T-02-03, T-02-04 | PASS: 8 session cases |
+| 02-02-01 | 02-02 / 2 | UI-01, UI-03 | Feedback interactions: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiFeedbackTests` | T-02-05, T-02-06, T-02-08 | PASS: 10 feedback cases |
+| 02-02-02 | 02-02 / 2 | UI-01, UI-02, UI-03 | Transport/overlap: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminApiClientTests` | T-02-02, T-02-03, T-02-05, T-02-07 | PASS: 9 transport cases |
+| 02-03-01 | 02-03 / 3 | UI-01, UI-03 | Hosting/static/profile: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~AdminUiHostingTests` | T-02-10, T-02-11 | PASS: 3 hosting cases |
+| 02-03-02 | 02-03 / 3 | UI-01, UI-02, UI-03 | Published API/asset smoke: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~DeploymentContractTests` | T-02-09, T-02-10, T-02-11 | PASS: extended published API smoke |
 
 Inherited regression commands, retained verbatim: `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~ExchangeApiAuthenticationTests`; `dotnet test Tests/Exchange.Tests.csproj --filter FullyQualifiedName~SwaggerTests`; `dotnet test AIPractice1.slnx`. Run the first two after the tracer and after relevant host/auth changes, and full solution at each wave boundary/final code change under the repository test skill. Record passed/failed/skipped counts and elapsed time from actual execution.
 
@@ -91,8 +91,8 @@ Inherited regression commands, retained verbatim: `dotnet test Tests/Exchange.Te
 - [x] Every task has automated verification and an adjacent fails_when condition
 - [x] Interactive event harness specified beyond static HTML assertions
 - [x] Zero-launch authentication and uncertain-outcome no-retry tests specified
-- [ ] Full solution tests pass during implementation
-- [ ] Execution evidence and feedback latency recorded
-- [ ] Browser/manual UAT actually observed
+- [x] Full solution tests pass during implementation: 109/109 after c113853 review fix
+- [x] Execution evidence and feedback latency recorded in summaries and Tests/TestResults/phase02-final.trx
+- [x] Isolated automated browser smoke observed; formal user UAT approval remains pending
 
-**Approval:** Draft planning contract; execution evidence pending.
+**Approval:** Automated validation coverage verified 2026-11-06; formal user acceptance pending. Inline Nyquist audit found no missing automated requirement coverage, so no test-generation subagent was required.

@@ -74,3 +74,7 @@ No real exchange, installed-client cleanup, secret-file edits, renames, branch c
 ## Self-Check: PASSED
 
 Artifacts and task commits exist. Full solution validation passed after the final semantic changes. Live browser/HTTP/publish evidence complements component event tests; it does not replace user acceptance.
+
+## Post-Review Correction
+
+Independent reviewer reported contradictory empty-result wording for a first uncertain launch. Fixed in c113853 with regression assertions and copy-contract update. Final full solution rerun after the fix passed 109 tests, 0 failed/skipped, about 34 seconds. The independent code review and UI audit stalled before terminal reports; their limitations are recorded in the review artifacts rather than claimed as clean sign-offs.
