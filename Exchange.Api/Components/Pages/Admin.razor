@@ -1,0 +1,239 @@
+@page "/admin"
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@using Exchange.Api.Contracts
+@using Exchange.Api.Services
+@implements IAsyncDisposable
+@inject AdminApiClient Api
+@inject IJSRuntime JS
+
+<main>
+    <h1>Exchange administration</h1>
+    @if (!_authenticated)
+    {
+        <form @onsubmit="SignInAsync" @onsubmit:preventDefault>
+            <label for="api-key">API key</label>
+            <input id="api-key" type="password" autocomplete="off" value="@_input"
+                   @onchange="InputChanged" disabled="@_busy" />
+            <button type="submit" disabled="@_busy">Sign in</button>
+        </form>
+    }
+    else
+    {
+        <button type="button" @onclick="StartAsync" disabled="@_busy">Start exchange</button>
+        <button type="button" @onclick="SignOutAsync">Sign out</button>
+        @if (_result != null)
+        {
+            <section aria-label="Launch result">
+                <h2>@(_previous ? "Previous launch" : "Process started")</h2>
+                <p>The process was created. This does not confirm exchange completion.</p>
+                <table>
+                    <caption>Process ID and effective defaults</caption>
+                    <tbody>
+                        <tr><th scope="row">Process ID</th><td>@_result.ProcessId</td></tr>
+                        <tr><th scope="row">Client filename</th><td>@_result.Defaults.ClientFileName</td></tr>
+                        <tr><th scope="row">Client executable path</th><td>@_result.Defaults.ClientExecutablePath</td></tr>
+                        <tr><th scope="row">Client working directory</th><td>@_result.Defaults.ClientWorkingDirectory</td></tr>
+                        <tr><th scope="row">Input directory</th><td>@_result.Defaults.InputDirectory</td></tr>
+                        <tr><th scope="row">Output directory</th><td>@_result.Defaults.OutputDirectory</td></tr>
+                        <tr><th scope="row">Timeout (milliseconds)</th><td>@_result.Defaults.TimeoutMilliseconds</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        }
+    }
+    <p role="status" aria-live="polite">@(_busy ? (_authenticated ? "Starting process…" : "Checking API key…") : "")</p>
+    @if (_message != null)
+    {
+        <div role="alert">
+            <p>@_message</p>
+            @if (_diagnostic?.HttpStatus != null)
+            {
+                <details><summary>Diagnostic details</summary>
+                    <p>HTTP status: @_diagnostic.HttpStatus</p>
+                    @if (_diagnostic.Code != null) { <p>Code: @_diagnostic.Code</p> }
+                </details>
+            }
+        </div>
+    }
+</main>
+
+@code {
+    private const string StorageKey = "exchange.admin.apiKey";
+    private readonly SemaphoreSlim _storage = new(1, 1);
+    private CancellationTokenSource _operation = new();
+    private long _generation;
+    private string _input = "";
+    private string? _key;
+    private bool _authenticated;
+    private bool _busy;
+    private bool _previous;
+    private bool _disposed;
+    private string? _message;
+    private LaunchResponse? _result;
+    private AdminApiOutcome? _diagnostic;
+
+    private void InputChanged(ChangeEventArgs args) => _input = args.Value?.ToString() ?? "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) { return; }
+        var generation = NewOperation();
+        _busy = true;
+        try
+        {
+            string? stored;
+            await _storage.WaitAsync();
+            try { stored = await JS.InvokeAsync<string?>("sessionStorage.getItem", StorageKey); }
+            finally { _storage.Release(); }
+            if (!Current(generation)) { return; }
+            if (!string.IsNullOrEmpty(stored))
+            {
+                await AuthenticateAsync(stored, generation);
+            }
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        {
+            if (Current(generation)) { await ClearAsync("Session storage is unavailable. Close this tab before signing in again."); }
+        }
+        finally
+        {
+            if (Current(generation)) { _busy = false; }
+            if (!_disposed) { StateHasChanged(); }
+        }
+    }
+
+    private async Task SignInAsync()
+    {
+        if (_busy) { return; }
+        var generation = NewOperation();
+        _busy = true;
+        _message = null;
+        var key = _input;
+        _input = "";
+        try { await AuthenticateAsync(key, generation); }
+        finally { if (Current(generation)) { _busy = false; } }
+    }
+
+    private async Task AuthenticateAsync(string key, long generation)
+    {
+        var outcome = await Api.ValidateKeyAsync(key, _operation.Token);
+        if (!Current(generation)) { return; }
+        if (outcome.Status != AdminApiStatus.Success)
+        {
+            await ClearAsync(outcome.Status == AdminApiStatus.Unauthorized
+                ? "Authentication required. Enter a valid API key." : "Unable to validate the API key. Try signing in again.");
+            return;
+        }
+        try
+        {
+            await _storage.WaitAsync();
+            try
+            {
+                if (!Current(generation)) { return; }
+                await JS.InvokeVoidAsync("sessionStorage.setItem", StorageKey, key);
+                if (!Current(generation)) { return; }
+                _key = key;
+                _authenticated = true;
+            }
+            finally { _storage.Release(); }
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        {
+            if (Current(generation)) { await ClearAsync("Session storage is unavailable. Close this tab before signing in again."); }
+        }
+    }
+
+    private async Task StartAsync()
+    {
+        if (_busy || !_authenticated || _key == null) { return; }
+        var generation = _generation;
+        var key = _key;
+        _busy = true;
+        _previous = _result != null;
+        _message = null;
+        _diagnostic = null;
+        try
+        {
+            var outcome = await Api.LaunchAsync(key, _operation.Token);
+            if (!Current(generation)) { return; }
+            if (outcome.Status == AdminApiStatus.Unauthorized)
+            {
+                await ClearAsync("Authentication required. Enter a valid API key.");
+            }
+            else if (outcome.Status == AdminApiStatus.Success)
+            {
+                _result = outcome.Launch;
+                _previous = false;
+            }
+            else
+            {
+                _message = outcome.Status == AdminApiStatus.Unknown ? AdminApiOutcome.UnknownMessage
+                    : outcome.Code switch
+                    {
+                        "utility_unavailable" => "The utility deployment is unavailable. Check the server configuration.",
+                        "client_executable_invalid" => "The default client executable is unavailable. Check the server configuration.",
+                        "exchange_configuration_invalid" => "The exchange configuration is invalid.",
+                        "utility_start_failed" => "The utility process could not be started.",
+                        _ => "The launch request could not be completed. Review the configuration before trying again."
+                    };
+                _diagnostic = outcome.Status == AdminApiStatus.Failed ? outcome : null;
+            }
+        }
+        finally { if (Current(generation)) { _busy = false; } }
+    }
+
+    private Task SignOutAsync() => ClearAsync(null);
+
+    private async Task ClearAsync(string? message)
+    {
+        var generation = NewOperation();
+        _key = null;
+        _input = "";
+        _authenticated = false;
+        _busy = false;
+        _result = null;
+        _diagnostic = null;
+        _previous = false;
+        _message = message;
+        // Clear visible state before an unavailable or delayed browser storage operation.
+        if (!_disposed) { StateHasChanged(); }
+        try
+        {
+            await _storage.WaitAsync();
+            try
+            {
+                if (Current(generation)) { await JS.InvokeVoidAsync("sessionStorage.removeItem", StorageKey); }
+            }
+            finally { _storage.Release(); }
+        }
+        catch (Exception ex) when (ex is JSException or InvalidOperationException or OperationCanceledException)
+        {
+            if (Current(generation)) { _message = "Session storage could not be cleared. Close this tab before signing in again."; }
+        }
+    }
+
+    private bool Current(long generation) => !_disposed && generation == _generation;
+
+    private long NewOperation()
+    {
+        _generation++;
+        _operation.Cancel();
+        _operation.Dispose();
+        _operation = new CancellationTokenSource();
+        return _generation;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        _generation++;
+        _operation.Cancel();
+        _operation.Dispose();
+        _key = null;
+        _input = "";
+        _result = null;
+        return ValueTask.CompletedTask;
+    }
+}

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 
 using Exchange.Api.Authentication;
+using Exchange.Api.Components;
 using Exchange.Api.Options;
 using Exchange.Api.Services;
 using Exchange.Configuration;
@@ -41,6 +42,18 @@ namespace Exchange.Api
             builder.Services.AddAuthentication(ApiKeyAuthenticationHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, _ => { });
             builder.Services.AddAuthorization();
+            builder.Services.AddRazorComponents().AddInteractiveServerComponents(options =>
+                options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromSeconds(30));
+            builder.Services.AddHttpClient<AdminApiClient>(client =>
+            {
+                client.BaseAddress = new Uri("http://127.0.0.1:5080/");
+                client.Timeout = TimeSpan.FromSeconds(10);
+                client.MaxResponseContentBufferSize = 65536;
+            }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                UseProxy = false
+            }).RedactLoggedHeaders(_ => true);
             builder.Services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetSection("AdminApi").Get<ApiOptions>() ?? new ApiOptions());
             builder.Services.AddSingleton<Func<IReadOnlyDictionary<string, string>>>(_ => ExchangeConfigurationLoader.CaptureEnvironment);
             builder.Services.AddSingleton<UtilityLaunchPreparation>();
@@ -88,6 +101,16 @@ namespace Exchange.Api
             });
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseStaticFiles();
+            app.UseAntiforgery();
+            app.Use(async (context, next) =>
+            {
+                if (context.Request.Path.StartsWithSegments("/admin"))
+                {
+                    context.Response.Headers.CacheControl = "no-store";
+                }
+                await next(context);
+            });
             app.UseSwagger();
             app.UseSwaggerUI(options =>
             {
@@ -95,6 +118,9 @@ namespace Exchange.Api
                 options.SwaggerEndpoint("./swagger/v1/swagger.json", "Exchange Admin API v1");
             });
             app.MapControllers();
+            app.MapGet("/admin/session", () => Results.NoContent())
+                .RequireAuthorization().ExcludeFromDescription();
+            app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
             return app;
         }
     }
