@@ -43,3 +43,11 @@ Before compact
 After compact
 
 ![](C:\Projects\GitHub\AIAgents01\docs\Screenshots\context_status_compacted.png)
+
+# HomeWork #3
+
+![](C:\Projects\GitHub\AIAgents01\docs\ScreenShots\UiAdmin1.png)
+
+![](C:\Projects\GitHub\AIAgents01\docs\ScreenShots\UiAdmin2.png)
+
+![](C:\Projects\GitHub\AIAgents01\docs\ScreenShots\UiAdmin3.png)
