@@ -28,26 +28,26 @@
 
 1) Rename failure
 
-![image-20261027102722069](C:\Projects\GitHub\AIAgents01\Docs\Screenshots\img2.png)
+![](Screenshots\img2.png)
 
 2. Session 2. Claude-mem up and running
 
-![image-20261027103822022](C:\Projects\GitHub\AIAgents01\docs\Screenshots\img1.png)
+![](Screenshots\img1.png)
 
 # HomeWork #2
 
 Before compact
 
-![](C:\Projects\GitHub\AIAgents01\docs\Screenshots\context_status.png)
+![](Screenshots\context_status.png)
 
 After compact
 
-![](C:\Projects\GitHub\AIAgents01\docs\Screenshots\context_status_compacted.png)
+![](Screenshots\context_status_compacted.png)
 
 # HomeWork #3
 
-![](C:\Projects\GitHub\AIAgents01\docs\ScreenShots\UiAdmin1.png)
+![](ScreenShots\UiAdmin1.png)
 
-![](C:\Projects\GitHub\AIAgents01\docs\ScreenShots\UiAdmin2.png)
+![](ScreenShots\UiAdmin2.png)
 
 ![](C:\Projects\GitHub\AIAgents01\docs\ScreenShots\UiAdmin3.png)
