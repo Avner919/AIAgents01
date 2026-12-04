@@ -1,5 +1,45 @@
 # Tests
 
+GitHub Actions runs the complete suite, including browser e2e, on every PR using Windows.
+See [CI and the required merge check](../docs/ci.md) for workflow details and the GitHub-side
+protection that must be enabled to block merges.
+
+## Browser e2e
+
+`AdminBrowserE2ETests` runs five scenarios in real headless Chromium using Microsoft.Playwright:
+valid sign-in without a launch, invalid-key rejection, sign-out with cleared storage after reload,
+web-only launch rejection, and double-click suppression while an HTTP launch response is held pending.
+
+One-time setup from the repository root (repeat browser installation after updating Playwright):
+
+```powershell
+dotnet build Tests/Exchange.Tests.csproj
+& ./Tests/bin/Debug/net8.0/playwright.ps1 install chromium
+```
+
+Run just these browser tests:
+
+```powershell
+dotnet test Tests/Exchange.Tests.csproj --filter "Category=BrowserE2E"
+```
+
+They also run as part of `dotnet test AIPractice1.slnx`; a missing browser is a test failure, not a skip.
+Each scenario gets a fresh browser context and a real API on an ephemeral loopback port with
+synthetic configuration. No running deployment, Docker, real key, Windows utility or external client
+is needed. Browser tests always set `AdminApi:EnableExchange=false`, and a rejecting launcher provides
+an additional safeguard against OS process execution. The double-click test gates the actual API request
+with completion signals and counts admitted launch requests on the server; it does not mock the browser UI
+or use fixed sleeps. Contexts, hosts and test-owned temporary directories are cleaned up afterward.
+
+On Linux, use PowerShell (`pwsh`) to run the generated installer script; Chromium may also need system
+libraries installed with Playwright's documented `install --with-deps chromium` setup.
+
+## Full suite
+
+`HealthMonitoringTests` checks anonymous live/ready probes, recovery after utility configuration loss,
+HTTP metric status/error handling, registry isolation and secret-free telemetry. These tests use
+test-owned deployment files and never run an exchange. See [monitoring](../docs/monitoring.md).
+
 Run from the repository root:
 
 ```powershell

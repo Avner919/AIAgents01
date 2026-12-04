@@ -1,0 +1,22 @@
+# Initial setup only. Set Blueprint Auto Sync to No: GitHub Actions owns deploys.
+services:
+  - type: web
+    name: aiagents01-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    repo: https://github.com/Avner919/AIAgents01
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:5080
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: AdminApi__EnableExchange
+        value: 'false'
+      - key: AdminApi__ApiKey
+        generateValue: true

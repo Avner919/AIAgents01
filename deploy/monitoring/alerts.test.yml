@@ -1,0 +1,97 @@
+rule_files:
+  - alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="exchange-api",instance="exchange-api-metrics:5080"}'
+        values: '0x5'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ExchangeApiDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: exchange-api
+              instance: exchange-api-metrics:5080
+            exp_annotations:
+              summary: Exchange API metrics are unreachable
+  - interval: 1m
+    input_series:
+      - series: 'up{job="exchange-api",instance="exchange-api-metrics:5080"}'
+        values: '1x5'
+      - series: 'exchange_api_ready{job="exchange-api",instance="exchange-api-metrics:5080"}'
+        values: '0x5'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ExchangeApiNotReady
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: exchange-api
+              instance: exchange-api-metrics:5080
+            exp_annotations:
+              summary: Exchange API deployment is not ready
+  - interval: 1m
+    input_series:
+      - series: 'up{job="exchange-api",instance="exchange-api-metrics:5080"}'
+        values: '1x5'
+      - series: 'exchange_api_ready{job="exchange-api",instance="exchange-api-metrics:5080"}'
+        values: '1x5'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ExchangeApiDown
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ExchangeApiNotReady
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_received_total{job="exchange-api",controller="Exchange",code="500"}'
+        values: '0+12x10'
+      - series: 'http_requests_received_total{job="exchange-api",controller="Exchange",code="200"}'
+        values: '0+88x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ExchangeApiInternalErrors
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: More than 5 percent of exchange API requests return HTTP 500
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_received_total{job="exchange-api",controller="Exchange",code="503"}'
+        values: '0+100x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ExchangeApiInternalErrors
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_received_total{job="exchange-api",controller="Exchange",code="500"}'
+        values: '0+1x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ExchangeApiInternalErrors
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_received_total{job="exchange-api",controller="Exchange",code="200"}'
+        values: '0+100x10'
+      - series: 'http_request_duration_seconds_bucket{job="exchange-api",controller="Exchange",le="0.5"}'
+        values: '0+80x10'
+      - series: 'http_request_duration_seconds_bucket{job="exchange-api",controller="Exchange",le="2"}'
+        values: '0+90x10'
+      - series: 'http_request_duration_seconds_bucket{job="exchange-api",controller="Exchange",le="10"}'
+        values: '0+100x10'
+      - series: 'http_request_duration_seconds_bucket{job="exchange-api",controller="Exchange",le="+Inf"}'
+        values: '0+100x10'
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ExchangeApiSlow
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: Exchange API request p95 exceeds two seconds

@@ -1,0 +1,36 @@
+groups:
+  - name: exchange-api
+    rules:
+      - alert: ExchangeApiDown
+        expr: up{job="exchange-api"} == 0 or absent(up{job="exchange-api"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: Exchange API metrics are unreachable
+      - alert: ExchangeApiNotReady
+        expr: exchange_api_ready{job="exchange-api"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Exchange API deployment is not ready
+      - alert: ExchangeApiInternalErrors
+        expr: |
+          (sum(rate(http_requests_received_total{job="exchange-api",controller="Exchange",code="500"}[5m]))
+          / clamp_min(sum(rate(http_requests_received_total{job="exchange-api",controller="Exchange"}[5m])), 0.001) > 0.05)
+          and sum(increase(http_requests_received_total{job="exchange-api",controller="Exchange"}[5m])) >= 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5 percent of exchange API requests return HTTP 500
+      - alert: ExchangeApiSlow
+        expr: |
+          (histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job="exchange-api",controller="Exchange"}[5m]))) > 2)
+          and sum(increase(http_requests_received_total{job="exchange-api",controller="Exchange"}[5m])) >= 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Exchange API request p95 exceeds two seconds

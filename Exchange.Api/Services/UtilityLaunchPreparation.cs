@@ -7,6 +7,10 @@ namespace Exchange.Api.Services
     {
         public UtilityLaunchSnapshot Prepare()
         {
+            if (!options.EnableExchange)
+            {
+                throw new UtilityLaunchException("exchange_disabled", "web-only deployment");
+            }
             string directory;
             try
             {

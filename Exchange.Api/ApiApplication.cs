@@ -2,6 +2,7 @@ using System.ComponentModel;
 
 using Exchange.Api.Authentication;
 using Exchange.Api.Components;
+using Exchange.Api.Monitoring;
 using Exchange.Api.Options;
 using Exchange.Api.Services;
 using Exchange.Configuration;
@@ -42,6 +43,7 @@ namespace Exchange.Api
             builder.Services.AddAuthentication(ApiKeyAuthenticationHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, _ => { });
             builder.Services.AddAuthorization();
+            builder.Services.AddApplicationMonitoring();
             builder.Services.AddRazorComponents().AddInteractiveServerComponents(options =>
                 options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromSeconds(30));
             builder.Services.AddHttpClient<AdminApiClient>(client =>
@@ -65,7 +67,10 @@ namespace Exchange.Api
             {
                 app.Services.GetRequiredService<ApiOptions>().ValidateKey();
                 startupCategory = "utility_deployment_invalid: utility deployment";
-                app.Services.GetRequiredService<UtilityLaunchPreparation>().Prepare();
+                if (app.Services.GetRequiredService<ApiOptions>().EnableExchange)
+                {
+                    app.Services.GetRequiredService<UtilityLaunchPreparation>().Prepare();
+                }
             }
             catch (UtilityLaunchException ex)
             {
@@ -77,6 +82,7 @@ namespace Exchange.Api
                 app.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 throw new InvalidOperationException(startupCategory);
             }
+            app.UseApplicationMonitoring();
             app.Use(async (context, next) =>
             {
                 try
@@ -91,7 +97,7 @@ namespace Exchange.Api
                         Win32Exception or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException => "utility_start_failed",
                         _ => "internal_error"
                     };
-                    var status = code is "utility_unavailable" or "client_executable_invalid" or "exchange_configuration_invalid" ? 503 : 500;
+                    var status = code is "exchange_disabled" or "utility_unavailable" or "client_executable_invalid" or "exchange_configuration_invalid" ? 503 : 500;
                     app.Logger.LogWarning("Admin API request failed: {Code}", code);
                     context.Response.Clear();
                     context.Response.StatusCode = status;

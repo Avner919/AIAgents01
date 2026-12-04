@@ -103,7 +103,7 @@ namespace Exchange.Api.Services
                         && json.RootElement.TryGetProperty("code", out var value) && value.ValueKind == JsonValueKind.String)
                     {
                         var candidate = value.GetString();
-                        if (candidate is "invalid_request" or "unsupported_client_override" or "utility_unavailable"
+                        if (candidate is "exchange_disabled" or "invalid_request" or "unsupported_client_override" or "utility_unavailable"
                             or "client_executable_invalid" or "exchange_configuration_invalid" or "utility_start_failed" or "internal_error")
                         {
                             code = candidate;
