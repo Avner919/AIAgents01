@@ -1,0 +1,17 @@
+# Allow only build inputs; deployment settings and local artifacts stay outside the context.
+**
+!Dockerfile
+!Exchange/
+!Exchange/**/
+!Exchange/**/*.cs
+!Exchange/Exchange.csproj
+!Exchange/exchangeNlog.config
+!Exchange.Api/
+!Exchange.Api/**/
+!Exchange.Api/**/*.cs
+!Exchange.Api/**/*.razor
+!Exchange.Api/Exchange.Api.csproj
+!Exchange.Api/wwwroot/
+!Exchange.Api/wwwroot/**/*.css
+**/bin/**
+**/obj/**

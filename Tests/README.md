@@ -36,6 +36,10 @@ libraries installed with Playwright's documented `install --with-deps chromium` 
 
 ## Full suite
 
+`HealthMonitoringTests` checks anonymous live/ready probes, recovery after utility configuration loss,
+HTTP metric status/error handling, registry isolation and secret-free telemetry. These tests use
+test-owned deployment files and never run an exchange. See [monitoring](../docs/monitoring.md).
+
 Run from the repository root:
 
 ```powershell

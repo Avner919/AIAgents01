@@ -2,6 +2,7 @@ using System.ComponentModel;
 
 using Exchange.Api.Authentication;
 using Exchange.Api.Components;
+using Exchange.Api.Monitoring;
 using Exchange.Api.Options;
 using Exchange.Api.Services;
 using Exchange.Configuration;
@@ -42,6 +43,7 @@ namespace Exchange.Api
             builder.Services.AddAuthentication(ApiKeyAuthenticationHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationHandler.SchemeName, _ => { });
             builder.Services.AddAuthorization();
+            builder.Services.AddApplicationMonitoring();
             builder.Services.AddRazorComponents().AddInteractiveServerComponents(options =>
                 options.DisconnectedCircuitRetentionPeriod = TimeSpan.FromSeconds(30));
             builder.Services.AddHttpClient<AdminApiClient>(client =>
@@ -80,6 +82,7 @@ namespace Exchange.Api
                 app.DisposeAsync().AsTask().GetAwaiter().GetResult();
                 throw new InvalidOperationException(startupCategory);
             }
+            app.UseApplicationMonitoring();
             app.Use(async (context, next) =>
             {
                 try

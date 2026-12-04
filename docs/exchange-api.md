@@ -1,5 +1,10 @@
 # Exchange Admin API
 
+For an API/UI-only Linux container on Docker Desktop Kubernetes, see
+[the local container deployment guide](docker-desktop-kubernetes.md). That configuration sets
+`AdminApi:EnableExchange=false`; authentication stays enabled and launch requests return HTTP 503
+with code `exchange_disabled`. The Windows deployment below keeps exchange enabled by default.
+
 Publish the utility and API from the same revision into separate folders, from the repository root:
 
 ```powershell
