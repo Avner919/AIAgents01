@@ -32,7 +32,10 @@ A test failure makes the job fail. An additional guard rejects zero executed tes
 (including skipped tests), and reports without at least five `AdminBrowserE2ETests` results.
 Only TRX reports are uploaded, including when tests fail; build output and deployment settings are not
 uploaded. Reports expire after seven days. The browser tests use synthetic keys and web-only hosts;
-the other process tests use their test-owned harmless utilities. No deployment or real exchange runs.
+the other process tests use their test-owned harmless utilities. The test job performs no deployment or real exchange.
+It also runs isolated Python checks for Render deployment safeguards. After a successful main CI run,
+the separate [Render delivery workflow](../.github/workflows/deploy-render.yml) can deploy demo and queue
+production for manual approval. See [Render setup](render.md) for environments, secrets, and activation flags.
 
 The workflow uses a read-only token, does not persist checkout credentials, and pins official actions
 to commit SHAs. It uses `pull_request`, not the privileged `pull_request_target` event. New pushes cancel

@@ -1,0 +1,23 @@
+# Apply only with manual approval for the initial production provisioning.
+# Set Blueprint Auto Sync to No. Later deploys require GitHub Environment approval.
+services:
+  - type: web
+    name: aiagents01-production
+    runtime: docker
+    plan: free
+    region: frankfurt
+    repo: https://github.com/Avner919/AIAgents01
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /health/ready
+    envVars:
+      - key: ASPNETCORE_URLS
+        value: http://0.0.0.0:5080
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: AdminApi__EnableExchange
+        value: 'false'
+      - key: AdminApi__ApiKey
+        generateValue: true

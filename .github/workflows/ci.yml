@@ -44,6 +44,9 @@ jobs:
       - name: Restore
         run: dotnet restore AIPractice1.slnx
 
+      - name: Test Render delivery safeguards
+        run: python -m unittest discover -s scripts/tests -v
+
       - name: Build
         run: dotnet build AIPractice1.slnx --configuration Release --no-restore
 
