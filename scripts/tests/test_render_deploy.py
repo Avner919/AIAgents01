@@ -31,55 +31,69 @@ class RenderDeployTests(unittest.TestCase):
 
     def deploy(self, **overrides):
         arguments = dict(service_id="srv-demo", commit=SHA, api_key="render-test-key",
-                         base_url="https://demo.onrender.com", timeout=1, interval=0)
+                         base_url="https://demo.onrender.com", timeout=1, interval=0,
+                         deploy_hook="https://api.render.com/deploy/srv-demo?key=test-hook-key")
         arguments.update(overrides)
         return render_deploy.deploy(**arguments)
 
     def test_exact_commit_waits_for_live_and_checks_health_without_credentials(self):
         with self.transport([
-            {"id": "dep-test"},
+            {"deploy": {"id": "dep-test"}},
             {"status": "build_in_progress", "commit": {"id": SHA}},
             {"status": "live", "commit": {"id": SHA}},
             b"Healthy",
         ]):
             self.assertEqual("dep-test", self.deploy())
-        self.assertEqual({"commitId": SHA, "clearCache": "do_not_clear"},
-                         json.loads(self.requests[0].data))
-        self.assertEqual("Bearer render-test-key", self.requests[0].get_header("Authorization"))
+        self.assertEqual("https://api.render.com/deploy/srv-demo?key=test-hook-key&ref=" + SHA,
+                         self.requests[0].full_url)
+        self.assertIsNone(self.requests[0].get_header("Authorization"))
         self.assertEqual("https://api.render.com/v1/services/srv-demo/deploys/dep-test",
                          self.requests[2].full_url)
         self.assertEqual("https://demo.onrender.com/health/ready", self.requests[3].full_url)
         self.assertIsNone(self.requests[3].get_header("Authorization"))
 
+    def test_service_hook_triggers_deploy_without_workspace_write_credentials(self):
+        with self.transport([
+            {"deploy": {"id": "dep-test"}}, {"status": "live", "commit": {"id": SHA}}, b"Healthy"
+        ]):
+            self.deploy(deploy_hook="https://api.render.com/deploy/srv-demo?key=test-hook-key")
+        self.assertEqual("https://api.render.com/deploy/srv-demo?key=test-hook-key&ref=" + SHA,
+                         self.requests[0].full_url)
+        self.assertIsNone(self.requests[0].get_header("Authorization"))
+        self.assertEqual("Bearer render-test-key", self.requests[1].get_header("Authorization"))
+
     def test_failed_or_canceled_deploy_never_counts_as_success(self):
         for status in ("build_failed", "update_failed", "pre_deploy_failed", "canceled", "deactivated"):
             with self.subTest(status=status), self.transport([
-                {"id": "dep-test"}, {"status": status, "commit": {"id": SHA}}
+                {"deploy": {"id": "dep-test"}}, {"status": status, "commit": {"id": SHA}}
             ]), self.assertRaises(render_deploy.DeploymentError):
                 self.deploy()
 
     def test_wrong_live_commit_is_rejected(self):
         with self.transport([
-            {"id": "dep-test"}, {"status": "live", "commit": {"id": "b" * 40}}
+            {"deploy": {"id": "dep-test"}}, {"status": "live", "commit": {"id": "b" * 40}}
         ]), self.assertRaises(render_deploy.DeploymentError):
             self.deploy()
 
     def test_unhealthy_response_is_retried_until_healthy(self):
         with self.transport([
-            {"id": "dep-test"}, {"status": "live", "commit": {"id": SHA}},
+            {"deploy": {"id": "dep-test"}}, {"status": "live", "commit": {"id": SHA}},
             b"Unhealthy", b"Healthy",
         ]):
             self.deploy()
         self.assertEqual(4, len(self.requests))
 
     def test_timeout_does_not_report_live(self):
-        with self.transport([{"id": "dep-test"}]), self.assertRaises(render_deploy.DeploymentError):
+        with self.transport([{"deploy": {"id": "dep-test"}}]), self.assertRaises(render_deploy.DeploymentError):
             self.deploy(timeout=0)
 
     def test_invalid_configuration_never_contacts_render(self):
         for arguments in ({"api_key": ""}, {"service_id": "../other"}, {"commit": "main"},
                           {"base_url": "http://demo.onrender.com"},
-                          {"base_url": "https://example.com@evil.test"}):
+                          {"base_url": "https://example.com@evil.test"},
+                          {"deploy_hook": "https://api.render.com/deploy/srv-production?key=other"},
+                          {"deploy_hook": "https://evil.test/deploy/srv-demo?key=other"},
+                          {"deploy_hook": ""}):
             with self.subTest(arguments=arguments), self.transport([]), self.assertRaises(render_deploy.DeploymentError):
                 self.deploy(**arguments)
         self.assertEqual([], self.requests)

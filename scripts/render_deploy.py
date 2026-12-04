@@ -6,7 +6,7 @@ import re
 import sys
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 
@@ -15,8 +15,9 @@ class DeploymentError(RuntimeError):
 
 
 def request_json(url, token, body=None):
-    headers = {"Accept": "application/json", "Authorization": "Bearer " + token,
-               "User-Agent": "AIAgents01-deployment"}
+    headers = {"Accept": "application/json", "User-Agent": "AIAgents01-deployment"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
     data = None
     if body is not None:
         data = json.dumps(body).encode()
@@ -32,20 +33,27 @@ def request_json(url, token, body=None):
         raise DeploymentError("Deployment API request failed.") from None
 
 
-def deploy(service_id, commit, api_key, base_url, timeout=1500, interval=10):
+def deploy(service_id, commit, api_key, base_url, timeout=1500, interval=10, deploy_hook=""):
     address = urlsplit(base_url)
+    hook = urlsplit(deploy_hook)
+    hook_query = parse_qsl(hook.query, keep_blank_values=True)
     if (not api_key or not re.fullmatch(r"srv-[a-zA-Z0-9]+", service_id)
             or not re.fullmatch(r"[a-f0-9]{40}", commit)
             or address.scheme != "https" or not address.hostname
             or not address.hostname.endswith(".onrender.com")
             or address.netloc != address.hostname or address.path not in ("", "/")
-            or address.query or address.fragment):
-        raise DeploymentError("Set a Render service ID, API key, HTTPS onrender.com URL, and full commit SHA.")
+            or address.query or address.fragment
+            or hook.scheme != "https" or hook.netloc != "api.render.com"
+            or hook.path != "/deploy/" + service_id or hook.fragment
+            or len(hook_query) != 1 or hook_query[0][0] != "key" or not hook_query[0][1]):
+        raise DeploymentError("Set a matching service deploy hook, read-only API key, HTTPS onrender.com URL, and full SHA.")
 
     endpoint = "https://api.render.com/v1/services/" + service_id + "/deploys"
     deadline = time.monotonic() + timeout
-    result = request_json(endpoint, api_key, {"commitId": commit, "clearCache": "do_not_clear"})
-    deploy_id = result.get("id", "")
+    trigger = urlunsplit((hook.scheme, hook.netloc, hook.path,
+                         urlencode(hook_query + [("ref", commit)]), ""))
+    result = request_json(trigger, "", {})
+    deploy_id = result.get("deploy", {}).get("id", "")
     if not re.fullmatch(r"dep-[a-zA-Z0-9]+", deploy_id):
         raise DeploymentError("Render did not return a deployment ID.")
 
@@ -107,7 +115,8 @@ def main():
             verify_production_approval(repository, token)
         verify_main(repository, commit, token)
         deployment = deploy(os.environ.get("RENDER_SERVICE_ID", ""), commit,
-                            os.environ.get("RENDER_API_KEY", ""), os.environ.get("RENDER_URL", ""))
+                            os.environ.get("RENDER_API_KEY", ""), os.environ.get("RENDER_URL", ""),
+                            deploy_hook=os.environ.get("RENDER_DEPLOY_HOOK", ""))
         print(f"Render deployment {deployment} is live and ready at commit {commit}.")
         return 0
     except DeploymentError as error:

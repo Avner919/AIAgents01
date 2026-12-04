@@ -2,6 +2,13 @@
 
 Публикуется API и Blazor UI в web-only режиме. Windows exchange utility не запускается.
 
+Созданные сервисы в `My Workspace`:
+
+| Окружение | URL | Render service ID |
+| --- | --- | --- |
+| demo | https://aiagents01-demo-kehp.onrender.com/admin | `srv-dc9h58u1egvs7393s7m0` |
+| production | https://aiagents01-production-cnv9.onrender.com/admin | `srv-dc9h5au1egvs7393sim0` |
+
 ## Порядок доставки
 
 1. Каждый PR запускает `CI / Tests (Windows)`: полный .NET suite, пять браузерных e2e и Python-проверки доставки. Ruleset `main-ci` требует успешный `Tests (Windows)` перед merge.
@@ -33,11 +40,12 @@ Render Free имеет общий лимит часов workspace, засыпа�
 
 | Тип | Имя | Значение |
 | --- | --- | --- |
-| Environment secret | `RENDER_API_KEY` | Scoped Render API key с разрешением **Deploys: Run**, без доступа к settings/secrets |
+| Environment secret | `RENDER_API_KEY` | Scoped Render API key с разрешением **Deploys: Read**, без Run и без доступа к settings/secrets |
+| Environment secret | `RENDER_DEPLOY_HOOK` | Полный секретный Deploy Hook URL из Settings именно этого сервиса, без добавленного `ref` |
 | Environment variable | `RENDER_SERVICE_ID` | ID именно этого сервиса, вида `srv-…` |
 | Environment variable | `RENDER_URL` | Его фактический HTTPS URL `https://….onrender.com`, без пути |
 
-API key ограничен выбранным Render workspace; используйте отдельные workspace/ключи, если нужна изоляция demo от production. Permissions Render API не заменяют GitHub approval. Не храните production key в repository secrets или окружении demo.
+Read-only API key читает статусы deploy в выбранном Render workspace и не может публиковать код. Запуск выполняется отдельным service-specific hook с `ref=<проверенный SHA>`: demo hook не запускает production. Production hook хранится только в защищённом GitHub Environment `production`, не в repository secrets и не в окружении demo. Не выдавайте demo job workspace-wide **Deploys: Run** key: такой ключ позволил бы обойти production approval.
 
 После проверки demo добавьте repository variable `RENDER_DEPLOY_ENABLED=true`. Только после первоначального ручного provisioning production, проверки reviewers и добавления production secrets/variables задайте `RENDER_PRODUCTION_ENABLED=true`. Пока второй флаг отсутствует, production job пропускается.
 
