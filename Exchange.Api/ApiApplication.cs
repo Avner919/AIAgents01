@@ -65,7 +65,10 @@ namespace Exchange.Api
             {
                 app.Services.GetRequiredService<ApiOptions>().ValidateKey();
                 startupCategory = "utility_deployment_invalid: utility deployment";
-                app.Services.GetRequiredService<UtilityLaunchPreparation>().Prepare();
+                if (app.Services.GetRequiredService<ApiOptions>().EnableExchange)
+                {
+                    app.Services.GetRequiredService<UtilityLaunchPreparation>().Prepare();
+                }
             }
             catch (UtilityLaunchException ex)
             {
@@ -91,7 +94,7 @@ namespace Exchange.Api
                         Win32Exception or IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException => "utility_start_failed",
                         _ => "internal_error"
                     };
-                    var status = code is "utility_unavailable" or "client_executable_invalid" or "exchange_configuration_invalid" ? 503 : 500;
+                    var status = code is "exchange_disabled" or "utility_unavailable" or "client_executable_invalid" or "exchange_configuration_invalid" ? 503 : 500;
                     app.Logger.LogWarning("Admin API request failed: {Code}", code);
                     context.Response.Clear();
                     context.Response.StatusCode = status;

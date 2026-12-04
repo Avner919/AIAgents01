@@ -4,6 +4,7 @@ namespace Exchange.Api.Options
     {
         public string ApiKey { get; set; } = "";
         public string UtilityPath { get; set; } = "";
+        public bool EnableExchange { get; set; } = true;
 
         public void ValidateKey()
         {

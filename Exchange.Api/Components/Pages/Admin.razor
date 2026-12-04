@@ -180,6 +180,7 @@
                 _message = outcome.Status == AdminApiStatus.Unknown ? AdminApiOutcome.UnknownMessage
                     : outcome.Code switch
                     {
+                        "exchange_disabled" => "Exchange execution is disabled in this web-only deployment.",
                         "utility_unavailable" => "The utility deployment is unavailable. Check the server configuration.",
                         "client_executable_invalid" => "The default client executable is unavailable. Check the server configuration.",
                         "exchange_configuration_invalid" => "The exchange configuration is invalid.",
