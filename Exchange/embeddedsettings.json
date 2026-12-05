@@ -2,7 +2,7 @@
   "Nats": {
     "UserName": "business1",
     "ClusterId": "stan-eas",
-    "Password": "ZX17eK4B5qJ0P2lGBga5rr",
+    "Password": "",
     "Port": 4222,
     "Host": "127.0.0.1"
   },
@@ -20,8 +20,8 @@
   },
   "Exchange": {
     "Agent": {
-      "Login": "KONTR",
-      "Password": "POSTMASTR",
+      "Login": "",
+      "Password": "",
       "Timeout": "1000"
     }
   },

@@ -20,6 +20,11 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <Compile Remove="Fixtures/HarmlessUtility/**/*.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
   <!-- Stage the real executable without deployment settings or credentials. -->
   <Target Name="CopyExchangeApplication" AfterTargets="Build">
     <ItemGroup>
